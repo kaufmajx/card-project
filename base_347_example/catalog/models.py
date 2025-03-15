@@ -1,0 +1,158 @@
+from django.db import models
+from django.db import models
+from django.urls import reverse
+import uuid  # Required for unique book instances
+from datetime import date
+from django.conf import settings  # Required to assign User as a borrower
+from django.contrib.postgres.fields import ArrayField
+import json
+
+class Card(models.Model):
+    """A typical class defining a model, derived from the Model class."""
+    ISSUERS = (
+    ('Amex', 'American Express'),
+    ('Chase', 'Chase'),
+    ('Citi', 'Citi'),
+    ('Cap1', 'Capital One'),
+    ('Discover', 'Discover'),
+    ('BOA', 'Bank of America'),
+    ('Wells', 'Wells Fargo'),
+    ('USBank', 'U.S. Bank'),
+    ('Barclays', 'Barclays'),
+    ('PNC', 'PNC Bank'),
+    ('HSBC', 'HSBC'),
+    ('TD', 'TD Bank'),
+    ('NavyFed', 'Navy Federal Credit Union'),
+    ('USAA', 'USAA'),
+    ('Synchrony', 'Synchrony Bank'),
+    ('Elan', 'Elan Financial Services'),
+    ('Comenity', 'Comenity Bank'),
+    )
+    
+    TYPE = (
+        ('p', 'Personal'),
+        ('pc', 'Personal Charge'),
+        ('b', 'Business'),
+        ('bs', 'Business Sole Proprietorship'),
+    )
+    CARD_TYPE = (
+        ('m', 'Mastercard'),
+        ('a', 'American Express'),
+        ('d', 'Discover'),
+        ('vi', 'Visa Infinite'),
+        ('vs', 'Visa Signature'),
+    )
+    
+    REWARDS = (
+        ('c', 'Cashback'),
+        ('p', 'Points'),
+        ('m', 'Miles'),
+    )
+    
+    POINT_TYPES = (
+        
+    )
+    
+    
+
+    # Fields
+    name = models.CharField(max_length=120, help_text="Enter card name")
+    issuer = models.CharField(max_length=9, blank=True, default='', choices=ISSUERS,help_text="Choose issuer")
+    type = models.CharField(max_length=28, blank=True, choices=TYPE,help_text="Please choose type")
+    annual_fee = models.IntegerField(null=True, blank=True)
+    rewards_type = models.CharField(max_length=10, choices=REWARDS)
+    
+    # Travel & Perks
+    annual_travel_credit = models.IntegerField(max_length=10, null=True, blank=True)
+    annual_travel_credit_terms = models.CharField(max_length=255, null=True, blank=True)
+    tsa_precheck_credit = models.IntegerField(max_length=10, null=True, blank=True)
+    clear_credit = models.IntegerField(max_length=10, null=True, blank=True)
+
+    # Travel & Perks (Many-to-Many Selection)
+    LOUNGE_OPTIONS = ['Plaza Premium', 'Priority Pass', 'Amex Centurion', 'Capital One Lounge', 'Sapphire Lounge']
+    HOTEL_RENTAL_OPTIONS = ['Hertz Gold', 'Avis Preferred', 'National Emerald Club', 'Marriott Gold', 'Hilton Gold', 'Hyatt Explorist']
+
+    if hasattr(models, 'ArrayField'):  # Use PostgreSQL ArrayField if available
+        lounge_access = ArrayField(models.CharField(max_length=100, choices=[(x, x) for x in LOUNGE_OPTIONS]), blank=True, default=list)
+        hotel_rental_status = ArrayField(models.CharField(max_length=100, choices=[(x, x) for x in HOTEL_RENTAL_OPTIONS]), blank=True, default=list)
+    else:  # Use JSONField for SQLite/MySQL
+        lounge_access = models.JSONField(default=list, blank=True)
+        hotel_rental_status = models.JSONField(default=list, blank=True)
+
+    def __str__(self):
+        return f"{self.card_name} ({self.issuer})"
+
+    def get_lounge_access(self):
+        return ', '.join(self.lounge_access)
+
+    def get_hotel_rental_status(self):
+        return ', '.join(self.hotel_rental_status)
+    
+    # Protections & Warranties (JSON field for dynamic entries)
+    protections_warranties = models.JSONField(default=dict, blank=True)  
+    # Example format: {"Extended Warranty": {"Coverage": "$10,000", "Duration": "1 Year"}, "Price Protection": {"Coverage": "$500", "Period": "60 Days"}}
+
+    # Travel Insurance (JSON field for dynamic insurance options)
+    travel_insurance = models.JSONField(default=dict, blank=True)  
+    # Example format: {"Trip Cancellation": {"Coverage": "$5,000", "Reason": "Medical Emergency"}, "Baggage Delay": {"Min Delay": "6 hours", "Coverage": "$300"}}
+
+    # Protection Details (JSON field for structured claims)
+    protection_details = models.JSONField(default=dict, blank=True)
+    # Example format: {"Per Claim Limit": "$1,000", "Max Coverage": "$10,000"}
+
+    # Streaming & Cell Protection (JSON field for benefits)
+    streaming_cell_protection = models.JSONField(default=dict, blank=True)  
+    # Example format: {"Streaming Credit": "$10/month", "Cell Phone Protection": {"Per Claim": "$600", "Period": "12 months"}}
+
+    # Travel Delay Insurance (JSON field for structured benefits)
+    travel_delay_insurance = models.JSONField(default=dict, blank=True)
+    # Example format: {"Trip Delay Coverage": {"Coverage": "$500", "Min Delay": "6 hours"}}
+
+    class Meta:
+        app_label = 'catalog'
+        
+    # Methods
+    def get_absolute_url(self):
+        """Returns the URL to access a particular instance of MyModelName."""
+        return reverse('model-detail-view', args=[str(self.id)])
+
+    def __str__(self):
+        return f"{self.card_name} ({self.issuer})"
+
+
+class CardInstance(models.Model):
+    """A typical class defining a model, derived from the Model class."""
+    
+    # Fields
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4,
+                          help_text="Unique ID for this particular book across whole library")
+    card_holder = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True) 
+    card = models.ForeignKey('Card', on_delete=models.RESTRICT, null=True)
+    date_opened = models.DateField()
+    date_closed = models.DateField(null=True, blank=True)
+    credit_limit = models.PositiveIntegerField(help_text='Enter your credit limit')
+    
+    # …
+    STATUS = (
+        ('a','Active'),
+        ('c','Cancelled'),
+        ('p','Application Pending'),
+        ('d','Denied'),
+        ('r','On Radar'),
+    )
+
+    status = models.CharField(max_length=120,choices=STATUS, default='r', help_text="Choose status")
+
+    # Metadata
+    # class Meta:
+    #     ordering = ['-']
+
+    # Methods
+    def get_absolute_url(self):
+        """Returns the URL to access a particular instance of MyModelName."""
+        return reverse('model-detail-view', args=[str(self.id)])
+
+    def __str__(self):
+        """String for representing the MyModelName object (in Admin site etc.)."""
+        # return self.user_id.
+        return "replace"
