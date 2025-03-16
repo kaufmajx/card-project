@@ -1,7 +1,8 @@
 from django.shortcuts import render
+from django.contrib.auth.mixins import LoginRequiredMixin
+from .models import Card, CardInstance
 
 # Create your views here.
-from .models import Card, CardInstance
 
 def index(request):
     """View function for home page of site."""
@@ -33,10 +34,6 @@ class CardListView(generic.ListView):
 class CardDetailView(generic.DetailView):
     model = Card
 
-
-
-
-from django.contrib.auth.mixins import LoginRequiredMixin
 
 class CardsByUserListView(LoginRequiredMixin,generic.ListView):
     """Generic class-based view listing books on loan to current user."""

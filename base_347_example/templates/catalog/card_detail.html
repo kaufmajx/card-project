@@ -1,27 +1,66 @@
 {% extends "base_generic.html" %}
 
 {% block content %}
-  <h1>Title: {{ card.title }}</h1>
-  
-  <!-- <p><strong>Summary:</strong> {{ card.summary }}</p>
-  <p><strong>ISBN:</strong> {{ card.isbn }}</p>
-  <p><strong>Language:</strong> {{ card.language }}</p>
-  <p><strong>Genre:</strong> {{ card.genre.all|join:", " }}</p> -->
+  <h1>Card: {{ card.name }} - {{ card.issuer }}</h1>
 
+  <!-- Displaying various fields of the Card model -->
+  <p><strong>Card Type:</strong> {{ card.get_type_display }}</p>
+  <p><strong>Annual Fee:</strong> ${{ card.annual_fee }}</p>
+  <p><strong>First Year Waived:</strong> {{ card.first_year_waived }}</p>
+  <p><strong>Rewards Type:</strong> {{ card.get_rewards_type_display }}</p>
+  <p><strong>Foreign Transaction Fee:</strong> {{ card.fx_fee }}</p>
+
+  <!-- Travel & Perks Section -->
+  <h3>Travel & Perks</h3>
+  <p><strong>Annual Travel Credit:</strong> {{ card.annual_travel_credit }}</p>
+  <p><strong>TSA PreCheck Credit:</strong> {{ card.tsa_precheck_credit }}</p>
+  <p><strong>Clear Credit:</strong> {{ card.clear_credit }}</p>
+
+  <p><strong>Lounge Access:</strong> {{ card.get_lounge_access }}</p>
+  <p><strong>Hotel Rental Status:</strong> {{ card.get_hotel_rental_status }}</p>
+
+  <!-- Protections & Warranties -->
+  <h4>Protections & Warranties</h4>
+  <pre>{{ card.protections_warranties|json_script:"protections" }}</pre>  <!-- This will show JSON data if needed -->
+
+  <!-- Travel Insurance -->
+  <h4>Travel Insurance</h4>
+  <pre>{{ card.travel_insurance|json_script:"travel_insurance" }}</pre>  <!-- Shows the insurance details -->
+
+  <!-- Protection Details -->
+  <h4>Protection Details</h4>
+  <pre>{{ card.protection_details|json_script:"protection_details" }}</pre>
+
+  <!-- Streaming & Cell Protection -->
+  <h4>Streaming & Cell Protection</h4>
+  <pre>{{ card.streaming_cell_protection|json_script:"streaming_cell" }}</pre>
+
+  <!-- Travel Delay Insurance -->
+  <h4>Travel Delay Insurance</h4>
+  <pre>{{ card.travel_delay_insurance|json_script:"travel_delay" }}</pre>
+
+  <!-- Card Instances -->
   <div style="margin-left:20px;margin-top:20px">
-    <h4>Copies</h4>
+    <h4>Card Instances:</h4>
 
-    {% for copy in card.cardinstance_set.all %}
+    {% for card_instance in card.cardinstance_set.all %}
       <hr />
-      <p
-        class="{% if copy.status == 'a' %}text-success{% elif copy.status == 'm' %}text-danger{% else %}text-warning{% endif %}">
-        {{ copy.get_status_display }}
+      <p class="{% if card_instance.status == 'a' %}text-success{% elif card_instance.status == 'm' %}text-danger{% else %}text-warning{% endif %}">
+        {{ card_instance.get_status_display }}
       </p>
-      {% if copy.status != 'a' %}
-        <p><strong>Due to be returned:</strong> {{ copy.due_back }}</p>
+      {% if card_instance.status != 'a' %}
+        <p><strong>Due to be returned:</strong> {{ card_instance.due_back }}</p>
       {% endif %}
-      <p><strong>Imprint:</strong> {{ copy.imprint }}</p>
-      <p class="text-muted"><strong>Id:</strong> {{ copy.id }}</p>
+      <p><strong>Imprint:</strong> {{ card_instance.imprint }}</p>
+      <p><strong>Card Holder:</strong> {{ card_instance.card_holder.username }}</p> <!-- Assuming 'card_holder' is the related user -->
+      <p><strong>Card Last Four Digits:</strong> {{ card_instance.card_last_four }}</p>
+      <p><strong>Credit Limit:</strong> {{ card_instance.credit_limit }}</p>
+      <p><strong>Bonus Status:</strong> {{ card_instance.get_bonus_status_display }}</p>
+      <!-- <p><strong>Bonus Earned:</strong> {{ card_instance.bonus_earned }}</p> -->
+      <p><strong>Notes:</strong> {{ card_instance.user_notes }}</p>
+      <p><strong>Recommended Use Case:</strong> {{ card_instance.recommended_use_case }}</p>
+      <p><strong>Keep Card After 1 Year:</strong> {{ card_instance.keep_card_after_1_year }}</p>
     {% endfor %}
   </div>
+
 {% endblock %}

@@ -56,31 +56,31 @@ class Card(models.Model):
     
 
     # Fields
-    name = models.CharField(max_length=120, help_text="Enter card name")
-    issuer = models.CharField(max_length=9, blank=True, default='', choices=ISSUERS,help_text="Choose issuer")
-    type = models.CharField(max_length=28, blank=True, choices=TYPE,help_text="Please choose type")
-    annual_fee = models.IntegerField(null=True, blank=True)
-    rewards_type = models.CharField(max_length=10, choices=REWARDS)
+    name = models.CharField(max_length=120, help_text="Enter card name", null=True, blank=True)
+    issuer = models.CharField(max_length=9, blank=True, default='', choices=ISSUERS,help_text="Choose issuer", null=True)
+    type = models.CharField(max_length=28, null=True, blank=True, choices=TYPE,help_text="Please choose type")
+    annual_fee = models.PositiveIntegerField(null=True, blank=True)
+    rewards_type = models.CharField(max_length=10, choices=REWARDS, null=True, blank=True)
     
     # Travel & Perks
-    annual_travel_credit = models.IntegerField(max_length=10, null=True, blank=True)
+    annual_travel_credit = models.PositiveIntegerField(null=True, blank=True)
     annual_travel_credit_terms = models.CharField(max_length=255, null=True, blank=True)
-    tsa_precheck_credit = models.IntegerField(max_length=10, null=True, blank=True)
-    clear_credit = models.IntegerField(max_length=10, null=True, blank=True)
+    tsa_precheck_credit = models.PositiveIntegerField(null=True, blank=True)
+    clear_credit = models.PositiveIntegerField(null=True, blank=True)
 
     # Travel & Perks (Many-to-Many Selection)
     LOUNGE_OPTIONS = ['Plaza Premium', 'Priority Pass', 'Amex Centurion', 'Capital One Lounge', 'Sapphire Lounge']
     HOTEL_RENTAL_OPTIONS = ['Hertz Gold', 'Avis Preferred', 'National Emerald Club', 'Marriott Gold', 'Hilton Gold', 'Hyatt Explorist']
 
     if hasattr(models, 'ArrayField'):  # Use PostgreSQL ArrayField if available
-        lounge_access = ArrayField(models.CharField(max_length=100, choices=[(x, x) for x in LOUNGE_OPTIONS]), blank=True, default=list)
-        hotel_rental_status = ArrayField(models.CharField(max_length=100, choices=[(x, x) for x in HOTEL_RENTAL_OPTIONS]), blank=True, default=list)
+        lounge_access = ArrayField(models.CharField(max_length=100, choices=[(x, x) for x in LOUNGE_OPTIONS]), null=True, blank=True, default=list)
+        hotel_rental_status = ArrayField(models.CharField(max_length=100, choices=[(x, x) for x in HOTEL_RENTAL_OPTIONS]), null=True, blank=True, default=list)
     else:  # Use JSONField for SQLite/MySQL
-        lounge_access = models.JSONField(default=list, blank=True)
-        hotel_rental_status = models.JSONField(default=list, blank=True)
+        lounge_access = models.JSONField(default=list, null=True, blank=True)
+        hotel_rental_status = models.JSONField(default=list, null=True, blank=True)
 
     def __str__(self):
-        return f"{self.card_name} ({self.issuer})"
+        return f"{self.name} ({self.issuer})"
 
     def get_lounge_access(self):
         return ', '.join(self.lounge_access)
@@ -89,23 +89,23 @@ class Card(models.Model):
         return ', '.join(self.hotel_rental_status)
     
     # Protections & Warranties (JSON field for dynamic entries)
-    protections_warranties = models.JSONField(default=dict, blank=True)  
+    protections_warranties = models.JSONField(default=dict, null=True, blank=True)  
     # Example format: {"Extended Warranty": {"Coverage": "$10,000", "Duration": "1 Year"}, "Price Protection": {"Coverage": "$500", "Period": "60 Days"}}
 
     # Travel Insurance (JSON field for dynamic insurance options)
-    travel_insurance = models.JSONField(default=dict, blank=True)  
+    travel_insurance = models.JSONField(default=dict, null=True, blank=True)  
     # Example format: {"Trip Cancellation": {"Coverage": "$5,000", "Reason": "Medical Emergency"}, "Baggage Delay": {"Min Delay": "6 hours", "Coverage": "$300"}}
 
     # Protection Details (JSON field for structured claims)
-    protection_details = models.JSONField(default=dict, blank=True)
+    protection_details = models.JSONField(default=dict, null=True, blank=True)
     # Example format: {"Per Claim Limit": "$1,000", "Max Coverage": "$10,000"}
 
     # Streaming & Cell Protection (JSON field for benefits)
-    streaming_cell_protection = models.JSONField(default=dict, blank=True)  
+    streaming_cell_protection = models.JSONField(default=dict, null=True, blank=True)  
     # Example format: {"Streaming Credit": "$10/month", "Cell Phone Protection": {"Per Claim": "$600", "Period": "12 months"}}
 
     # Travel Delay Insurance (JSON field for structured benefits)
-    travel_delay_insurance = models.JSONField(default=dict, blank=True)
+    travel_delay_insurance = models.JSONField(default=dict, null=True, blank=True)
     # Example format: {"Trip Delay Coverage": {"Coverage": "$500", "Min Delay": "6 hours"}}
 
     class Meta:
@@ -114,10 +114,10 @@ class Card(models.Model):
     # Methods
     def get_absolute_url(self):
         """Returns the URL to access a particular instance of MyModelName."""
-        return reverse('model-detail-view', args=[str(self.id)])
+        return reverse('card-detail', args=[str(self.id)])
 
     def __str__(self):
-        return f"{self.card_name} ({self.issuer})"
+        return f"{self.name} ({self.issuer})"
 
 
 class CardInstance(models.Model):
@@ -127,10 +127,23 @@ class CardInstance(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4,
                           help_text="Unique ID for this particular book across whole library")
     card_holder = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True) 
-    card = models.ForeignKey('Card', on_delete=models.RESTRICT, null=True)
-    date_opened = models.DateField()
+    card = models.ForeignKey('Card', on_delete=models.RESTRICT, null=True, blank=True)
+    card_last_four = models.CharField(max_length=4, unique=True, help_text="Last four of the card", null=True, blank=True)  
+    date_opened = models.DateField(null=True, blank=True)
     date_closed = models.DateField(null=True, blank=True)
-    credit_limit = models.PositiveIntegerField(help_text='Enter your credit limit')
+    credit_limit = models.PositiveIntegerField(help_text='Enter your credit limit', null=True, blank=True)
+    bonus_status = models.CharField(
+        max_length=20,
+        choices=[('Not Earned', 'Not Earned'), ('Earned', 'Earned'),],
+        default='Not Earned',
+        null=True, 
+        blank=True
+    )  
+    bonus_eared = models.DateField(null=True, blank=True)
+    user_notes = models.TextField(null=True, blank=True)
+    best_way_to_redeem_rewards = models.CharField(max_length=255, blank=True, null=True)
+    recommended_use_case = models.TextField(blank=True, null=True)
+    keep_card_after_1_year = models.BooleanField(default=False, null=True, blank=True)  
     
     # …
     STATUS = (
@@ -141,18 +154,19 @@ class CardInstance(models.Model):
         ('r','On Radar'),
     )
 
-    status = models.CharField(max_length=120,choices=STATUS, default='r', help_text="Choose status")
+    status = models.CharField(max_length=120,choices=STATUS, default='r', help_text="Choose status", null=True, blank=True)
 
     # Metadata
-    # class Meta:
-    #     ordering = ['-']
+    class Meta:
+        verbose_name = 'Card Instance'
+        verbose_name_plural = 'Card Instances'
 
     # Methods
     def get_absolute_url(self):
         """Returns the URL to access a particular instance of MyModelName."""
-        return reverse('model-detail-view', args=[str(self.id)])
+        return reverse('card-detail', kwargs={'id': self.id})
+
 
     def __str__(self):
         """String for representing the MyModelName object (in Admin site etc.)."""
-        # return self.user_id.
-        return "replace"
+        return f"{self.card.name} (User: {self.card_holder.username})"

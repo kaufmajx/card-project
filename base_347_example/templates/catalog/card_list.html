@@ -6,8 +6,7 @@
     <ul>
       {% for card in card_list %}
       <li>
-        <a href="{{ card.get_absolute_url }}">{{ card.title }}</a>
-        ({{card.author}})
+        <a href="{{ card.get_absolute_url }}">{{ card.issuer }} {{ card.name }}</a>
       </li>
       {% endfor %}
     </ul>

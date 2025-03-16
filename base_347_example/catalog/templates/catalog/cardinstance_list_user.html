@@ -1,19 +1,19 @@
 {% extends "base_generic.html" %}
 
 {% block content %}
-    <h1>Borrowed cards</h1>
+    <h1>Active cards</h1>
 
     {% if cardinstance_list %}
     <ul>
 
       {% for cardinst in cardinstance_list %}
       <li>
-        <a href="{% url 'card-detail' cardinst.card.pk %}">{{ cardinst.card.name }}</a> ({{ cardinst.date_opened }})
+        <a href="{% url 'card-detail' cardinst.card.pk %}">{{ cardinst.card.name }}</a> ({{ cardinst.card_last_four }})
       </li>
       {% endfor %}
     </ul>
 
     {% else %}
-      <p>There are no cards borrowed.</p>
+      <p>No active cards.</p>
     {% endif %}
 {% endblock %}
