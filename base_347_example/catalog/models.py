@@ -10,18 +10,18 @@ import json
 class Card(models.Model):
     """A typical class defining a model, derived from the Model class."""
     ISSUERS = (
-    ('Amex', 'American Express'),
+    ('American Express', 'American Express'),
     ('Chase', 'Chase'),
     ('Citi', 'Citi'),
-    ('Cap1', 'Capital One'),
+    ('Capital One', 'Capital One'),
     ('Discover', 'Discover'),
-    ('BOA', 'Bank of America'),
-    ('Wells', 'Wells Fargo'),
-    ('USBank', 'U.S. Bank'),
+    ('Bank of America', 'Bank of America'),
+    ('Wells Fargo', 'Wells Fargo'),
+    ('U.S. Bank', 'U.S. Bank'),
     ('Barclays', 'Barclays'),
-    ('PNC', 'PNC Bank'),
+    ('PNC Bank', 'PNC Bank'),
     ('HSBC', 'HSBC'),
-    ('TD', 'TD Bank'),
+    ('TD Bank', 'TD Bank'),
     ('NavyFed', 'Navy Federal Credit Union'),
     ('USAA', 'USAA'),
     ('Synchrony', 'Synchrony Bank'),
@@ -57,7 +57,7 @@ class Card(models.Model):
 
     # Fields
     name = models.CharField(max_length=120, help_text="Enter card name", null=True, blank=True)
-    issuer = models.CharField(max_length=9, blank=True, default='', choices=ISSUERS,help_text="Choose issuer", null=True)
+    issuer = models.CharField(max_length=20, blank=True, default='', choices=ISSUERS,help_text="Choose issuer", null=True)
     type = models.CharField(max_length=28, null=True, blank=True, choices=TYPE,help_text="Please choose type")
     annual_fee = models.PositiveIntegerField(null=True, blank=True)
     rewards_type = models.CharField(max_length=10, choices=REWARDS, null=True, blank=True)
@@ -123,6 +123,14 @@ class Card(models.Model):
 class CardInstance(models.Model):
     """A typical class defining a model, derived from the Model class."""
     
+    STATUS = (
+        ('a','Active'),
+        ('c','Cancelled'),
+        ('p','Application Pending'),
+        ('d','Denied'),
+        ('r','On Radar'),
+    )
+     
     # Fields
     id = models.UUIDField(primary_key=True, default=uuid.uuid4,
                           help_text="Unique ID for this particular book across whole library")
@@ -144,16 +152,6 @@ class CardInstance(models.Model):
     best_way_to_redeem_rewards = models.CharField(max_length=255, blank=True, null=True)
     recommended_use_case = models.TextField(blank=True, null=True)
     keep_card_after_1_year = models.BooleanField(default=False, null=True, blank=True)  
-    
-    # …
-    STATUS = (
-        ('a','Active'),
-        ('c','Cancelled'),
-        ('p','Application Pending'),
-        ('d','Denied'),
-        ('r','On Radar'),
-    )
-
     status = models.CharField(max_length=120,choices=STATUS, default='r', help_text="Choose status", null=True, blank=True)
 
     # Metadata

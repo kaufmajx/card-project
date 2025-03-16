@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Credit Card Metrics</h1>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Metric</th>
+            <th>Value</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr><td>Total Personal Credit Limit</td><td>${{ personal_credit_limit }}</td></tr>
+        <tr><td>Chase 5/24 Accounts</td><td>{{ chase_5_24_count }}</td></tr>
+        <tr><td>Average Age of Credit</td><td>{{ average_age_of_credit }} years</td></tr>
+
+        <tr><td>AMEX 2/90</td><td>{{ amex_2_90 }}</td></tr>
+        <tr><td>AMEX 5 Card Limit</td><td>{{ amex_5_card_limit }}</td></tr>
+
+        <tr><td>BofA 2 in 2mo</td><td>{{ bofa_2_2 }}</td></tr>
+        <tr><td>BofA 3 in 12mo</td><td>{{ bofa_3_12 }}</td></tr>
+        <tr><td>BofA 4 in 24mo</td><td>{{ bofa_4_24 }}</td></tr>
+
+        <tr><td>CapOne 1/6</td><td>{{ capone_1_6 }}</td></tr>
+        <tr><td>Chase 2/30</td><td>{{ chase_2_30 }}</td></tr>
+        <tr><td>Citi 2/65</td><td>{{ citi_2_65 }}</td></tr>
+
+        <tr><td>Chase Total Credit Limit</td><td>${{ chase_total_credit_limit }}</td></tr>
+
+        <tr><td>Hard Pulls in Last 3 Months</td><td>{{ hard_pulls_3mo }}</td></tr>
+        <tr><td>Hard Pulls in Last 6 Months</td><td>{{ hard_pulls_6mo }}</td></tr>
+        <tr><td>Hard Pulls in Last 1 Year</td><td>{{ hard_pulls_1yr }}</td></tr>
+        <tr><td>Hard Pulls in Last 2 Years</td><td>{{ hard_pulls_2yr }}</td></tr>
+
+        <tr><td>New Personal Accounts in Last 3 Months</td><td>{{ new_personal_accounts_3mo }}</td></tr>
+        <tr><td>New Personal Accounts in Last 6 Months</td><td>{{ new_personal_accounts_6mo }}</td></tr>
+        <tr><td>New Personal Accounts in Last 1 Year</td><td>{{ new_personal_accounts_1yr }}</td></tr>
+        <tr><td>New Personal Accounts in Last 2 Years</td><td>{{ new_personal_accounts_2yr }}</td></tr>
+    </tbody>
+</table>
+{% endblock %}

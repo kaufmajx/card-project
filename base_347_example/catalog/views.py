@@ -1,10 +1,12 @@
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.contrib.auth.mixins import LoginRequiredMixin
 from .models import Card, CardInstance
+from django.views import generic
+from django.db.models import Sum
+from datetime import timedelta
 
-# Create your views here.
 
-def index(request):
+def base(request):
     """View function for home page of site."""
 
     # Generate counts of some of the main objects
@@ -25,7 +27,6 @@ def index(request):
     # Render the HTML template index.html with the data in the context variable
     return render(request, 'index.html', context=context)
 
-from django.views import generic
 
 class CardListView(generic.ListView):
     model = Card
@@ -47,3 +48,88 @@ class CardsByUserListView(LoginRequiredMixin,generic.ListView):
             .filter(status__exact='a')
             .order_by('date_opened')
         )
+      
+from django.shortcuts import render
+from django.db.models import Sum, Count
+from datetime import date, timedelta
+from .models import CardInstance
+
+def credit_metrics(request):
+    if not request.user.is_authenticated:
+        return redirect('/accounts/login')
+    
+    today = date.today()
+    user_cards = CardInstance.objects.filter(card_holder=request.user)
+    # Define time frames
+    three_months_ago = today - timedelta(days=90)
+    six_months_ago = today - timedelta(days=180)
+    one_year_ago = today - timedelta(days=365)
+    two_years_ago = today - timedelta(days=730)
+
+    # Total Personal Credit Limit (Excludes Business Cards)
+    personal_credit_limit = user_cards.filter(card__type__startswith='p').aggregate(total=Sum('credit_limit'))['total'] or 0
+
+    # Chase 5/24 Rule - Count of new accounts in last 24 months
+    chase_5_24_count = user_cards.filter(date_opened__gte=two_years_ago).count()
+
+    # Average Age of Credit (in years)
+    age_list = user_cards.exclude(date_opened__isnull=True).values_list('date_opened', flat=True)
+    age_of_credit = sum([(today - d).days / 365 for d in age_list]) / len(age_list) if age_list else 0
+
+    # Issuer-Specific Rules
+    amex_2_90 = user_cards.filter(card__issuer='American Express', date_opened__gte=three_months_ago).count()
+    amex_5_card_limit = user_cards.filter(card__issuer='American Express').count()
+    
+    bofa_2_2 = user_cards.filter(card__issuer='Bank Of America', date_opened__gte=today - timedelta(days=60)).count()
+    bofa_3_12 = user_cards.filter(card__issuer='Bank Of America', date_opened__gte=one_year_ago).count()
+    bofa_4_24 = user_cards.filter(card__issuer='Bank Of America', date_opened__gte=two_years_ago).count()
+
+    capone_1_6 = user_cards.filter(card__issuer='Capital One', date_opened__gte=six_months_ago).count()
+    chase_2_30 = user_cards.filter(card__issuer='Chase', date_opened__gte=today - timedelta(days=30)).count()
+    
+    citi_2_65 = user_cards.filter(card__issuer='Citi', date_opened__gte=today - timedelta(days=65)).count()
+
+    chase_total_credit_limit = user_cards.filter(card__issuer='Chase').aggregate(total=Sum('credit_limit'))['total'] or 0
+
+    # Hard Pulls (assuming status='p' means pending application)
+    hard_pulls_3mo = user_cards.filter(status='p', date_opened__gte=three_months_ago).count()
+    hard_pulls_6mo = user_cards.filter(status='p', date_opened__gte=six_months_ago).count()
+    hard_pulls_1yr = user_cards.filter(status='p', date_opened__gte=one_year_ago).count()
+    hard_pulls_2yr = user_cards.filter(status='p', date_opened__gte=two_years_ago).count()
+
+    # New Personal Accounts (Excludes Business Cards)
+    new_personal_accounts_3mo = user_cards.filter(card__type__startswith='p', date_opened__gte=three_months_ago).count()
+    new_personal_accounts_6mo = user_cards.filter(card__type__startswith='p', date_opened__gte=six_months_ago).count()
+    new_personal_accounts_1yr = user_cards.filter(card__type__startswith='p', date_opened__gte=one_year_ago).count()
+    new_personal_accounts_2yr = user_cards.filter(card__type__startswith='p', date_opened__gte=two_years_ago).count()
+
+    context = {
+        'personal_credit_limit': personal_credit_limit,
+        'chase_5_24_count': chase_5_24_count,
+        'average_age_of_credit': round(age_of_credit, 2),
+
+        'amex_2_90': amex_2_90,
+        'amex_5_card_limit': amex_5_card_limit,
+
+        'bofa_2_2': bofa_2_2,
+        'bofa_3_12': bofa_3_12,
+        'bofa_4_24': bofa_4_24,
+
+        'capone_1_6': capone_1_6,
+        'chase_2_30': chase_2_30,
+        'citi_2_65': citi_2_65,
+
+        'chase_total_credit_limit': chase_total_credit_limit,
+
+        'hard_pulls_3mo': hard_pulls_3mo,
+        'hard_pulls_6mo': hard_pulls_6mo,
+        'hard_pulls_1yr': hard_pulls_1yr,
+        'hard_pulls_2yr': hard_pulls_2yr,
+
+        'new_personal_accounts_3mo': new_personal_accounts_3mo,
+        'new_personal_accounts_6mo': new_personal_accounts_6mo,
+        'new_personal_accounts_1yr': new_personal_accounts_1yr,
+        'new_personal_accounts_2yr': new_personal_accounts_2yr,
+    }
+    
+    return render(request, 'catalog/about.html', context)
