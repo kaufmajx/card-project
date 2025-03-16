@@ -1,3 +1,16 @@
 {% extends "base.html" %}
 
-
+{% block content %}
+  <h1>Card Project</h1>
+  <p>
+    Welcome to Card Project, a website developed by
+    <em>Jelal Kaufman</em>!
+  </p>
+  <h2>Dynamic content</h2>
+  <p>The Project has the following record counts:</p>
+  <ul>
+    <li><strong>Cards Indexed:</strong> {{ num_books }}</li>
+    <li><strong>Current Users:</strong> {{ num_instances }}</li>
+    <li><strong>Users Cards:</strong> {{ num_instances_available }}</li>
+  </ul>
+{% endblock %}
