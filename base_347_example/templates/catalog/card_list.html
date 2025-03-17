@@ -1,15 +1,21 @@
 {% extends "base.html" %}
-
 {% block content %}
-  <h1>Card List</h1>
-  {% if card_list %}
-    <ul>
-      {% for card in card_list %}
-      <li>
-        <a href="{{ card.get_absolute_url }}">{{ card.issuer }} {{ card.name }}</a>
-      </li>
-      {% endfor %}
-    </ul>
+  {% if cards_by_issuer %}
+    <h1>Card List</h1>
+    {% for issuer, cards in cards_by_issuer %}
+      <h5>{{ issuer }}</h5>
+      <ul>
+        {% for card in cards %}
+          {% if card.pk %}
+            <li>
+              <a href="{% url 'card-detail' card.pk %}">{{ card.name }}</a>
+            </li>
+          {% else %}
+            <li>No valid card found</li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    {% endfor %}
   {% else %}
     <p>There are no cards in the library.</p>
   {% endif %}

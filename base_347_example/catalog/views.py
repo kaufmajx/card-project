@@ -11,26 +11,33 @@ def base(request):
 
     # Generate counts of some of the main objects
     num_cards = Card.objects.all().count()
-    num_instances = 1
-
-    # Available books (status = 'a')
-    num_instances_available = 2
-
-    # The 'all()' is implied by default.
-
+    num_users = User
+    
     context = {
         'num_cards': num_cards,
-        'num_instances': num_instances,
-        'num_instances_available': num_instances_available,
+        'num_users': num_users,
     }
 
     # Render the HTML template index.html with the data in the context variable
-    return render(request, 'index.html', context=context)
+    return render(request, 'base.html', context=context)
 
 
 class CardListView(generic.ListView):
     model = Card
     paginate_by = 10
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        # Get distinct issuers
+        issuers = Card.objects.values_list('issuer', flat=True).distinct().order_by('issuer')
+
+        # Create a list of tuples with issuer and associated cards
+        cards_by_issuer = [(issuer, Card.objects.filter(issuer=issuer)) for issuer in issuers]
+
+        context['cards_by_issuer'] = cards_by_issuer
+        return context
+
 
 class CardDetailView(generic.DetailView):
     model = Card
@@ -73,7 +80,7 @@ def credit_metrics(request):
     chase_5_24_count = user_cards.filter(date_opened__gte=two_years_ago).count()
 
     # Average Age of Credit (in years)
-    age_list = user_cards.exclude(date_opened__isnull=True).values_list('date_opened', flat=True)
+    age_list = user_cards.exclude(date_opened__isnull=True).exclude(status__startswith='c').values_list('date_opened', flat=True)
     age_of_credit = sum([(today - d).days / 365 for d in age_list]) / len(age_list) if age_list else 0
 
     # Issuer-Specific Rules

@@ -1,11 +1,26 @@
 from django.db import models
 from django.db import models
 from django.urls import reverse
-import uuid  # Required for unique book instances
-from datetime import date
-from django.conf import settings  # Required to assign User as a borrower
-from django.contrib.postgres.fields import ArrayField
-import json
+import uuid
+from django.conf import settings
+
+class LoungeOption(models.Model):
+    name = models.CharField(max_length=100, choices=[(x, x) for x in [
+        'Plaza Premium', 'Priority Pass', 'American Express Centurion', 'Capital One Lounge', 'Sapphire Lounge'
+    ]])
+
+    def __str__(self):
+        return self.name
+
+
+class HotelRentalOption(models.Model):
+    name = models.CharField(max_length=100, choices=[(x, x) for x in [
+        'Hertz Gold', 'Avis Preferred', 'National Emerald Club', 'Marriott Gold', 'Hilton Gold', 'Hyatt Explorist'
+    ]])
+
+    def __str__(self):
+        return self.name
+
 
 class Card(models.Model):
     """A typical class defining a model, derived from the Model class."""
@@ -67,26 +82,20 @@ class Card(models.Model):
     annual_travel_credit_terms = models.CharField(max_length=255, null=True, blank=True)
     tsa_precheck_credit = models.PositiveIntegerField(null=True, blank=True)
     clear_credit = models.PositiveIntegerField(null=True, blank=True)
-
-    # Travel & Perks (Many-to-Many Selection)
-    LOUNGE_OPTIONS = ['Plaza Premium', 'Priority Pass', 'Amex Centurion', 'Capital One Lounge', 'Sapphire Lounge']
-    HOTEL_RENTAL_OPTIONS = ['Hertz Gold', 'Avis Preferred', 'National Emerald Club', 'Marriott Gold', 'Hilton Gold', 'Hyatt Explorist']
-
-    if hasattr(models, 'ArrayField'):  # Use PostgreSQL ArrayField if available
-        lounge_access = ArrayField(models.CharField(max_length=100, choices=[(x, x) for x in LOUNGE_OPTIONS]), null=True, blank=True, default=list)
-        hotel_rental_status = ArrayField(models.CharField(max_length=100, choices=[(x, x) for x in HOTEL_RENTAL_OPTIONS]), null=True, blank=True, default=list)
-    else:  # Use JSONField for SQLite/MySQL
-        lounge_access = models.JSONField(default=list, null=True, blank=True)
-        hotel_rental_status = models.JSONField(default=list, null=True, blank=True)
-
-    def __str__(self):
-        return f"{self.name} ({self.issuer})"
+    
+    # Travel & Perks (Many-to-Many relationships)
+    lounge_access = models.ManyToManyField(LoungeOption, blank=True)
+    hotel_rental_status = models.ManyToManyField(HotelRentalOption, blank=True)
 
     def get_lounge_access(self):
-        return ', '.join(self.lounge_access)
+        return ', '.join([lounge.name for lounge in self.lounge_access.all()])
 
     def get_hotel_rental_status(self):
-        return ', '.join(self.hotel_rental_status)
+        return ', '.join([hotel.name for hotel in self.hotel_rental_status.all()])
+    
+    def __str__(self):
+        return f"{self.name} ({self.issuer})"
+    
     
     # Protections & Warranties (JSON field for dynamic entries)
     protections_warranties = models.JSONField(default=dict, null=True, blank=True)  
@@ -140,6 +149,10 @@ class CardInstance(models.Model):
     date_opened = models.DateField(null=True, blank=True)
     date_closed = models.DateField(null=True, blank=True)
     credit_limit = models.PositiveIntegerField(help_text='Enter your credit limit', null=True, blank=True)
+    
+    # Bonus
+    bonus_spending = models.PositiveIntegerField(help_text='Enter the spending requirement', null=True, blank=True)
+    bonus_length_days = models.PositiveIntegerField(help_text='Enter your number of days to hit spending requirement', null=True, blank=True)
     bonus_status = models.CharField(
         max_length=20,
         choices=[('Not Earned', 'Not Earned'), ('Earned', 'Earned'),],
@@ -147,12 +160,14 @@ class CardInstance(models.Model):
         null=True, 
         blank=True
     )  
-    bonus_eared = models.DateField(null=True, blank=True)
+    bonus_earned = models.DateField(null=True, blank=True)
+    
+    
     user_notes = models.TextField(null=True, blank=True)
     best_way_to_redeem_rewards = models.CharField(max_length=255, blank=True, null=True)
     recommended_use_case = models.TextField(blank=True, null=True)
     keep_card_after_1_year = models.BooleanField(default=False, null=True, blank=True)  
-    status = models.CharField(max_length=120,choices=STATUS, default='r', help_text="Choose status", null=True, blank=True)
+    status = models.CharField(max_length=120,choices=STATUS, default='a', help_text="Choose status", null=True, blank=True)
 
     # Metadata
     class Meta:
