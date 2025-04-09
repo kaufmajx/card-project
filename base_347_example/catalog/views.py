@@ -11,7 +11,7 @@ def base(request):
 
     # Generate counts of some of the main objects
     num_cards = Card.objects.all().count()
-    num_users = User
+    num_users = 0
     
     context = {
         'num_cards': num_cards,
