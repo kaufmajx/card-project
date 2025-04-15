@@ -1,7 +1,7 @@
 from django.apps import AppConfig
 
 
-class CatalogConfig(AppConfig):
+class CardConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
-    name = 'base_347_example.catalog'
+    name = 'base_347_example.card'
 

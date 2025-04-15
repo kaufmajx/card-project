@@ -96,7 +96,7 @@ LOCAL_APPS = [
     "base_347_example.users",
     # Your stuff: custom apps go here
     "base_347_example.chat",
-    "base_347_example.catalog", 
+    "base_347_example.card", 
 
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#installed-apps

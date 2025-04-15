@@ -20,7 +20,7 @@ urlpatterns = [
     # ...
     # Media files
     *static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT),
-    path('catalog/', include('base_347_example.catalog.urls')),
+    path('card/', include('base_347_example.card.urls')),
 ]
 
 

@@ -171,7 +171,7 @@ class Card(models.Model):
     # Example format: {"Trip Delay Coverage": {"Coverage": "$500", "Min Delay": "6 hours"}}
 
     class Meta:
-        app_label = 'catalog'
+        app_label = 'card'
         
     # Methods
     def get_absolute_url(self):

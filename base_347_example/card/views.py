@@ -30,11 +30,11 @@ def create_card_instance(request):
             card_instance = form.save(commit=False)
             card_instance.card_holder = request.user  # Link the card to the user
             card_instance.save()
-            return redirect('/catalog/mycards', pk=card_instance.pk)  # or any page you want
+            return redirect('/card/mycards', pk=card_instance.pk)  # or any page you want
     else:
         form = CardInstanceForm()
     
-    return render(request, 'catalog/cardinstance_form.html', {'form': form})
+    return render(request, 'card/cardinstance_form.html', {'form': form})
 
 class CardListView(generic.ListView):
     model = Card
@@ -60,7 +60,7 @@ class CardDetailView(generic.DetailView):
 class CardsByUserListView(LoginRequiredMixin,generic.ListView):
     """Generic class-based view listing books on loan to current user."""
     model = CardInstance
-    template_name = 'catalog/cardinstance_list_user.html'
+    template_name = 'card/cardinstance_list_user.html'
     paginate_by = 10
 
     def get_queryset(self):
@@ -149,7 +149,7 @@ def credit_metrics(request):
         'new_personal_accounts_2yr': new_personal_accounts_2yr,
     }
     
-    return render(request, 'catalog/about.html', context)
+    return render(request, 'card/about.html', context)
 
 
 
@@ -162,7 +162,7 @@ class CardInstanceUpdateView(UpdateView):
         'bonus_status', 'bonus_earned', 'user_notes', 'best_way_to_redeem_rewards',
         'recommended_use_case', 'keep_card_after_1_year', 'status'
     ]
-    template_name = 'catalog/cardinstance_form.html'
+    template_name = 'card/cardinstance_form.html'
 
     def get_queryset(self):
         # Only allow the card holder to edit
@@ -177,7 +177,7 @@ from django.urls import reverse_lazy
 
 class CardInstanceDeleteView(DeleteView):
     model = CardInstance
-    template_name = 'catalog/cardinstance_confirm_delete.html'
+    template_name = 'card/cardinstance_confirm_delete.html'
     success_url = reverse_lazy('card-list')  # or wherever you want to redirect after deletion
 
     def get_queryset(self):
@@ -192,7 +192,7 @@ class CardInstanceView(generic.DetailView):
         'bonus_status', 'bonus_earned', 'user_notes', 'best_way_to_redeem_rewards',
         'recommended_use_case', 'keep_card_after_1_year', 'status'
     ]
-    template_name = 'catalog/cardinstance_view.html'
+    template_name = 'card/cardinstance_view.html'
 
     def get_queryset(self):
         # Only allow the card holder to edit
