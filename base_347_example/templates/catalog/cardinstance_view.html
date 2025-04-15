@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>{{ card.issuer }} {{ card.name }}</h1>
+{% for card_instance in card.cardinstance_set.all %}
+{% if card_instance.card_holder.username == request.user.username %}
+<hr />
+<p
+    class="{% if card_instance.status == 'a' %}text-success{% elif card_instance.status == 'm' %}text-danger{% else %}text-warning{% endif %}">
+    {{ card_instance.get_status_display }}
+</p>
+<p><strong>Card Last Four Digits:</strong> {{ card_instance.card_last_four }}</p>
+<p><strong>Credit Limit:</strong> {{ card_instance.credit_limit }}</p>
+<p><strong>Bonus Status:</strong> {{ card_instance.get_bonus_status_display }}</p>
+<p><strong>Bonus Earned:</strong> {{ card_instance.bonus_earned }}</p>
+<p><strong>Notes:</strong> {{ card_instance.user_notes }}</p>
+<p><strong>Recommended Use Case:</strong> {{ card_instance.recommended_use_case }}</p>
+<p><strong>Keep Card After 1 Year:</strong> {{ card_instance.keep_card_after_1_year }}</p>
+{% endif %}
+
+{% endfor %}
+
+
+
+{% endblock %}

@@ -1,22 +1,44 @@
 from django.db import models
-from django.db import models
 from django.urls import reverse
 import uuid
 from django.conf import settings
 
 class LoungeOption(models.Model):
-    name = models.CharField(max_length=100, choices=[(x, x) for x in [
-        'Plaza Premium', 'Priority Pass', 'American Express Centurion', 'Capital One Lounge', 'Sapphire Lounge'
-    ]])
+    LOUNGE_CHOICES = [
+        ('Plaza Premium', 'Plaza Premium'),
+        ('Priority Pass', 'Priority Pass'),
+        ('American Express Centurion', 'American Express Centurion'),
+        ('Capital One Lounge', 'Capital One Lounge'),
+        ('Sapphire Lounge', 'Sapphire Lounge'),
+    ]
+    
+    name = models.CharField(max_length=100, choices=LOUNGE_CHOICES, unique=True)
 
     def __str__(self):
         return self.name
 
 
-class HotelRentalOption(models.Model):
-    name = models.CharField(max_length=100, choices=[(x, x) for x in [
-        'Hertz Gold', 'Avis Preferred', 'National Emerald Club', 'Marriott Gold', 'Hilton Gold', 'Hyatt Explorist'
-    ]])
+class HotelOption(models.Model):
+    HOTEL_CHOICES = [
+        ('Marriott Gold', 'Marriott Gold'),
+        ('Hilton Gold', 'Hilton Gold'),
+        ('Hyatt Explorist', 'Hyatt Explorist'),
+    ]
+
+    name = models.CharField(max_length=100, choices=HOTEL_CHOICES, unique=True)
+
+    def __str__(self):
+        return self.name
+
+
+class RentalOption(models.Model):
+    RENTAL_CHOICES = [
+        ('Hertz Gold', 'Hertz Gold'),
+        ('Avis Preferred', 'Avis Preferred'),
+        ('National Emerald Club', 'National Emerald Club'),
+    ]
+
+    name = models.CharField(max_length=100, choices=RENTAL_CHOICES, unique=True)
 
     def __str__(self):
         return self.name
@@ -49,13 +71,13 @@ class Card(models.Model):
         ('pc', 'Personal Charge'),
         ('b', 'Business'),
         ('bs', 'Business Sole Proprietorship'),
+        ('au', 'Authorized User'),
     )
     CARD_TYPE = (
         ('m', 'Mastercard'),
         ('a', 'American Express'),
         ('d', 'Discover'),
-        ('vi', 'Visa Infinite'),
-        ('vs', 'Visa Signature'),
+        ('v', 'Visa'),
     )
     
     REWARDS = (
@@ -65,7 +87,37 @@ class Card(models.Model):
     )
     
     POINT_TYPES = (
-        
+        ('Amex MR', 'American Exp Membership Rewards'),
+        ('Bilt', 'Bilt Rewards'),
+        ('Capital One', 'Capital One Miles'),
+        ('Chase UR', 'Chase Ultimate Rewards'),
+        ('Citi TY', 'Citi Thank You Points'),
+        ('Wells Fargo', 'Wells Fargo'),
+
+        # Airline Programs
+        ('Aerolineas Argentinas', 'Aerolíneas Argentinas'),
+        ('Aeromexico', 'Aeromexico Club Premier'),
+        ('Air Canada', 'Air Canada Aeroplan'),
+        ('Flying Blue', 'Air France/KLM Flying Blue'),
+        ('Alaska', 'Alaska Airlines Mileage Plan'),
+        ('American', 'American Airlines AAdvantage'),
+        ('Avianca', 'Avianca LifeMiles'),
+        ('Delta', 'Delta SkyMiles'),
+        ('Emirates', 'Emirates Skywards'),
+        ('Etihad', 'Etihad Guest'),
+        ('Finnair', 'Finnair Plus Avios'),
+        ('Iberia', 'Iberia Plus Avios'),
+        ('JetBlue', 'JetBlue True Blue'),
+        ('Miles & More', 'Miles & More'),
+        ('Qantas', 'Qantas Frequent Flyer'),
+        ('SAS', 'SAS EuroBonus'),
+        ('Singapore', 'Singapore Airlines KrisFlyer'),
+        ('Spirit', 'Spirit'),
+        ('TAP', 'TAP Miles&Go'),
+        ('Turkish', 'Turkish Miles & Smiles'),
+        ('United', 'United MileagePlus'),
+        ('Virgin Atlantic', 'Virgin Atlantic Flying Club'),
+        ('Virgin Australia', 'Virgin Australia Velocity'),
     )
     
     
@@ -76,7 +128,13 @@ class Card(models.Model):
     type = models.CharField(max_length=28, null=True, blank=True, choices=TYPE,help_text="Please choose type")
     annual_fee = models.PositiveIntegerField(null=True, blank=True)
     rewards_type = models.CharField(max_length=10, choices=REWARDS, null=True, blank=True)
-    
+    transferable_point_program = models.CharField(
+        max_length=50,
+        choices=POINT_TYPES,
+        blank=True,
+        null=True,
+        help_text="Select the point program this card earns."
+    )
     # Travel & Perks
     annual_travel_credit = models.PositiveIntegerField(null=True, blank=True)
     annual_travel_credit_terms = models.CharField(max_length=255, null=True, blank=True)
@@ -85,13 +143,8 @@ class Card(models.Model):
     
     # Travel & Perks (Many-to-Many relationships)
     lounge_access = models.ManyToManyField(LoungeOption, blank=True)
-    hotel_rental_status = models.ManyToManyField(HotelRentalOption, blank=True)
-
-    def get_lounge_access(self):
-        return ', '.join([lounge.name for lounge in self.lounge_access.all()])
-
-    def get_hotel_rental_status(self):
-        return ', '.join([hotel.name for hotel in self.hotel_rental_status.all()])
+    hotel_status = models.ManyToManyField(HotelOption, blank=True)
+    rental_status = models.ManyToManyField(RentalOption, blank=True)
     
     def __str__(self):
         return f"{self.name} ({self.issuer})"

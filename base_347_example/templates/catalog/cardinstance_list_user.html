@@ -1,19 +1,28 @@
 {% extends "base.html" %}
 
 {% block content %}
-    <h1>Cards</h1>
+<h1>Cards</h1>
+<form action='/catalog/add/' method='GET'>
+  <button type='submit'>Add a card</button>
+</form>
+<form action='/catalog/delete/' method='GET'>
+  <button type='submit'>Delete a card</button>
+</form>
+<form action='/catalog/edit/' method='GET'>
+  <button type='submit'>Eddit a card</button>
+</form>
 
-    {% if cardinstance_list %}
-    <ul>
+{% if cardinstance_list %}
+<ul>
 
-      {% for cardinst in cardinstance_list %}
-      <li>
-        <a href="{% url 'card-detail' cardinst.card.pk %}">{{ cardinst.card.name }}</a> - #{{ cardinst.card_last_four }}
-      </li>
-      {% endfor %}
-    </ul>
+  {% for cardinst in cardinstance_list %}
+  <li>
+    <a href="{% url 'card-detail' cardinst.card.pk %}">{{ cardinst.card.name }}</a> - #{{ cardinst.card_last_four }}
+  </li>
+  {% endfor %}
+</ul>
 
-    {% else %}
-      <p>There are no active cards.</p>
-    {% endif %}
+{% else %}
+<p>There are no active cards.</p>
+{% endif %}
 {% endblock %}

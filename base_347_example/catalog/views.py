@@ -1,26 +1,40 @@
 from django.shortcuts import redirect, render
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.urls import reverse
 from .models import Card, CardInstance
 from django.views import generic
 from django.db.models import Sum
-from datetime import timedelta
-
+from django.contrib.auth.decorators import login_required
+from .forms import CardInstanceForm
+from datetime import date, timedelta
 
 def base(request):
+    if request.user.is_authenticated:
+        return redirect('/account')
     """View function for home page of site."""
 
-    # Generate counts of some of the main objects
-    num_cards = Card.objects.all().count()
-    num_users = 0
-    
     context = {
-        'num_cards': num_cards,
-        'num_users': num_users,
+        # 'num_cards': num_cards,
+        # 'num_users': num_users,
     }
 
     # Render the HTML template index.html with the data in the context variable
     return render(request, 'base.html', context=context)
 
+
+@login_required
+def create_card_instance(request):
+    if request.method == 'POST':
+        form = CardInstanceForm(request.POST)
+        if form.is_valid():
+            card_instance = form.save(commit=False)
+            card_instance.card_holder = request.user  # Link the card to the user
+            card_instance.save()
+            return redirect('/catalog/mycards', pk=card_instance.pk)  # or any page you want
+    else:
+        form = CardInstanceForm()
+    
+    return render(request, 'catalog/cardinstance_form.html', {'form': form})
 
 class CardListView(generic.ListView):
     model = Card
@@ -56,10 +70,6 @@ class CardsByUserListView(LoginRequiredMixin,generic.ListView):
             .order_by('date_opened')
         )
       
-from django.shortcuts import render
-from django.db.models import Sum, Count
-from datetime import date, timedelta
-from .models import CardInstance
 
 def credit_metrics(request):
     if not request.user.is_authenticated:
@@ -140,3 +150,54 @@ def credit_metrics(request):
     }
     
     return render(request, 'catalog/about.html', context)
+
+
+
+from django.views.generic.edit import UpdateView
+
+class CardInstanceUpdateView(UpdateView):
+    model = CardInstance
+    fields = [
+        'card_last_four', 'date_opened', 'date_closed', 'credit_limit',
+        'bonus_status', 'bonus_earned', 'user_notes', 'best_way_to_redeem_rewards',
+        'recommended_use_case', 'keep_card_after_1_year', 'status'
+    ]
+    template_name = 'catalog/cardinstance_form.html'
+
+    def get_queryset(self):
+        # Only allow the card holder to edit
+        return CardInstance.objects.filter(card_holder=self.request.user)
+
+    def get_success_url(self):
+        return reverse('cardinstance-detail', kwargs={'pk': self.object.pk})
+    
+    
+from django.views.generic.edit import DeleteView
+from django.urls import reverse_lazy
+
+class CardInstanceDeleteView(DeleteView):
+    model = CardInstance
+    template_name = 'catalog/cardinstance_confirm_delete.html'
+    success_url = reverse_lazy('card-list')  # or wherever you want to redirect after deletion
+
+    def get_queryset(self):
+        return CardInstance.objects.filter(card_holder=self.request.user)
+    
+    
+    
+class CardInstanceView(generic.DetailView):
+    model = CardInstance
+    fields = [
+        'card_last_four', 'date_opened', 'date_closed', 'credit_limit',
+        'bonus_status', 'bonus_earned', 'user_notes', 'best_way_to_redeem_rewards',
+        'recommended_use_case', 'keep_card_after_1_year', 'status'
+    ]
+    template_name = 'catalog/cardinstance_view.html'
+
+    def get_queryset(self):
+        # Only allow the card holder to edit
+        return CardInstance.objects.filter(card_holder=self.request.user)
+
+    def get_success_url(self):
+        return reverse('cardinstance-detail', kwargs={'pk': self.object.pk})
+    
