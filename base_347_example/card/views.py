@@ -57,20 +57,6 @@ class CardDetailView(generic.DetailView):
     model = Card
 
 
-class CardsByUserListView(LoginRequiredMixin,generic.ListView):
-    """Generic class-based view listing books on loan to current user."""
-    model = CardInstance
-    template_name = 'card/cardinstance_list_user.html'
-    paginate_by = 10
-
-    def get_queryset(self):
-        return (
-            CardInstance.objects.filter(card_holder=self.request.user)
-            .filter(status__exact='a')
-            .order_by('date_opened')
-        )
-      
-
 def credit_metrics(request):
     if not request.user.is_authenticated:
         return redirect('/accounts/login')
@@ -184,20 +170,36 @@ class CardInstanceDeleteView(DeleteView):
         return CardInstance.objects.filter(card_holder=self.request.user)
     
     
-    
 class CardInstanceView(generic.DetailView):
     model = CardInstance
-    fields = [
-        'card_last_four', 'date_opened', 'date_closed', 'credit_limit',
-        'bonus_status', 'bonus_earned', 'user_notes', 'best_way_to_redeem_rewards',
-        'recommended_use_case', 'keep_card_after_1_year', 'status'
-    ]
     template_name = 'card/cardinstance_view.html'
+    context_object_name = 'cardinstance'  # Add this
 
-    def get_queryset(self):
-        # Only allow the card holder to edit
-        return CardInstance.objects.filter(card_holder=self.request.user)
-
-    def get_success_url(self):
-        return reverse('cardinstance-detail', kwargs={'pk': self.object.pk})
     
+
+class CardsByUserListView(LoginRequiredMixin,generic.ListView):
+    """Generic class-based view listing books on loan to current user."""
+    model = CardInstance
+    template_name = 'card/cardinstance_list_user.html'
+    paginate_by = 10
+
+    def get_context_data(self, **kwargs):
+            context = super().get_context_data(**kwargs)
+
+            # Get distinct issuers
+            issuers = Card.objects.values_list('issuer', flat=True).distinct().order_by('issuer')
+
+            # Create a list of tuples with issuer and associated cards
+            cards_by_issuer = [(issuer, Card.objects.filter(issuer=issuer)) for issuer in issuers]
+
+            context['cards_by_issuer'] = cards_by_issuer
+            return context
+        
+        
+    def get_queryset(self):
+        return (
+            CardInstance.objects.filter(card_holder=self.request.user)
+            .filter(status__exact='a')
+            .order_by('date_opened')
+        )
+      

@@ -44,6 +44,8 @@ class RentalOption(models.Model):
         return self.name
 
 
+
+    
 class Card(models.Model):
     """A typical class defining a model, derived from the Model class."""
     ISSUERS = (
@@ -135,40 +137,19 @@ class Card(models.Model):
         null=True,
         help_text="Select the point program this card earns."
     )
-    # Travel & Perks
-    annual_travel_credit = models.PositiveIntegerField(null=True, blank=True)
-    annual_travel_credit_terms = models.CharField(max_length=255, null=True, blank=True)
-    tsa_precheck_credit = models.PositiveIntegerField(null=True, blank=True)
-    clear_credit = models.PositiveIntegerField(null=True, blank=True)
     
     # Travel & Perks (Many-to-Many relationships)
     lounge_access = models.ManyToManyField(LoungeOption, blank=True)
     hotel_status = models.ManyToManyField(HotelOption, blank=True)
     rental_status = models.ManyToManyField(RentalOption, blank=True)
     
-    def __str__(self):
-        return f"{self.name} ({self.issuer})"
-    
-    
-    # Protections & Warranties (JSON field for dynamic entries)
-    protections_warranties = models.JSONField(default=dict, null=True, blank=True)  
-    # Example format: {"Extended Warranty": {"Coverage": "$10,000", "Duration": "1 Year"}, "Price Protection": {"Coverage": "$500", "Period": "60 Days"}}
-
-    # Travel Insurance (JSON field for dynamic insurance options)
-    travel_insurance = models.JSONField(default=dict, null=True, blank=True)  
-    # Example format: {"Trip Cancellation": {"Coverage": "$5,000", "Reason": "Medical Emergency"}, "Baggage Delay": {"Min Delay": "6 hours", "Coverage": "$300"}}
-
-    # Protection Details (JSON field for structured claims)
-    protection_details = models.JSONField(default=dict, null=True, blank=True)
-    # Example format: {"Per Claim Limit": "$1,000", "Max Coverage": "$10,000"}
-
-    # Streaming & Cell Protection (JSON field for benefits)
-    streaming_cell_protection = models.JSONField(default=dict, null=True, blank=True)  
-    # Example format: {"Streaming Credit": "$10/month", "Cell Phone Protection": {"Per Claim": "$600", "Period": "12 months"}}
-
-    # Travel Delay Insurance (JSON field for structured benefits)
-    travel_delay_insurance = models.JSONField(default=dict, null=True, blank=True)
-    # Example format: {"Trip Delay Coverage": {"Coverage": "$500", "Min Delay": "6 hours"}}
+    # Larger fields
+    protections_warranties = models.JSONField(default=dict, null=True, blank=True, help_text='Example format: {"Extended Warranty": {"Coverage": "$10,000", "Duration": "1 Year"}, "Price Protection": {"Coverage": "$500", "Period": "60 Days"}}') 
+    travel_insurance = models.JSONField(default=dict, null=True, blank=True, help_text='Example format: {"Trip Cancellation": {"Coverage": "$5,000", "Reason": "Medical Emergency"}, "Baggage Delay": {"Min Delay": "6 hours", "Coverage": "$300"}}')
+    protection_details = models.JSONField(default=dict, null=True, blank=True, help_text='Example format: {"Per Claim Limit": "$1,000", "Max Coverage": "$10,000"}')
+    cell_protection = models.JSONField(default=dict, null=True, blank=True, help_text='Example format: {"Cell Phone Protection": {"Per Claim": "$600", "Period": "12 months"}}')  
+    credits = models.JSONField(default=dict, null=True, blank=True, help_text='Example format: {"Streaming Credit": "$10/month", "Hotel Credit": "$50/year}')  
+    travel_delay_insurance = models.JSONField(default=dict, null=True, blank=True, help_text='Example format: {"Trip Delay Coverage": {"Coverage": "$500", "Min Delay": "6 hours"}}')
 
     class Meta:
         app_label = 'card'
@@ -181,7 +162,27 @@ class Card(models.Model):
     def __str__(self):
         return f"{self.name} ({self.issuer})"
 
+class RewardCategory(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    description = models.TextField(blank=True)
+    is_generic = models.BooleanField(default=True)  # True = applies to most cards (e.g., dining), False = niche (e.g., "Chase Travel")
 
+    def __str__(self):
+        return self.name
+
+class CardReward(models.Model):
+    card = models.ForeignKey(Card, on_delete=models.CASCADE, related_name="rewards")
+    category = models.ForeignKey(RewardCategory, on_delete=models.CASCADE)
+    multiplier = models.DecimalField(max_digits=4, decimal_places=2)
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        unique_together = ('card', 'category')
+
+    def __str__(self):
+        return f"{self.card.name} - {self.multiplier}x on {self.category.name}"
+    
+    
 class CardInstance(models.Model):
     """A typical class defining a model, derived from the Model class."""
     
@@ -198,6 +199,7 @@ class CardInstance(models.Model):
                           help_text="Unique ID for this particular book across whole library")
     card_holder = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True) 
     card = models.ForeignKey('Card', on_delete=models.RESTRICT, null=True, blank=True)
+    status = models.CharField(max_length=120,choices=STATUS, default='a', help_text="Choose status", null=True, blank=True)
     card_last_four = models.CharField(max_length=4, unique=True, help_text="Last four of the card", null=True, blank=True)  
     date_opened = models.DateField(null=True, blank=True)
     date_closed = models.DateField(null=True, blank=True)
@@ -213,14 +215,14 @@ class CardInstance(models.Model):
         null=True, 
         blank=True
     )  
-    bonus_earned = models.DateField(null=True, blank=True)
+    date_bonus_earned = models.DateField(null=True, blank=True)
     
     
     user_notes = models.TextField(null=True, blank=True)
     best_way_to_redeem_rewards = models.CharField(max_length=255, blank=True, null=True)
     recommended_use_case = models.TextField(blank=True, null=True)
     keep_card_after_1_year = models.BooleanField(default=False, null=True, blank=True)  
-    status = models.CharField(max_length=120,choices=STATUS, default='a', help_text="Choose status", null=True, blank=True)
+    
 
     # Metadata
     class Meta:
@@ -229,8 +231,8 @@ class CardInstance(models.Model):
 
     # Methods
     def get_absolute_url(self):
-        """Returns the URL to access a particular instance of MyModelName."""
-        return reverse('card-detail', kwargs={'id': self.id})
+        return reverse('cardinstance-view', kwargs={'pk': self.id})
+
 
 
     def __str__(self):

@@ -17,7 +17,7 @@
 
   {% for cardinst in cardinstance_list %}
   <li>
-    <a href="{% url 'card-detail' cardinst.card.pk %}">{{ cardinst.card.name }}</a> - #{{ cardinst.card_last_four }}
+    <a href="{% url 'cardinstance-view' cardinst.id %}">{{ cardinst.card.name }}</a> - #{{ cardinst.card_last_four }}
   </li>
   {% endfor %}
 </ul>
