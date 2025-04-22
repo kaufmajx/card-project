@@ -5,19 +5,13 @@
 <form action='/card/add/' method='GET'>
   <button type='submit'>Add a card</button>
 </form>
-<form action='/card/delete/' method='GET'>
-  <button type='submit'>Delete a card</button>
-</form>
-<form action='/card/edit/' method='GET'>
-  <button type='submit'>Eddit a card</button>
-</form>
 
 {% if cardinstance_list %}
 <ul>
 
   {% for cardinst in cardinstance_list %}
   <li>
-    <a href="{% url 'cardinstance-view' cardinst.id %}">{{ cardinst.card.name }}</a> - #{{ cardinst.card_last_four }}
+    <a href="{% url 'cardinstance-detail' cardinst.id %}">{{ cardinst.card.name }}</a> - #{{ cardinst.card_last_four }}
   </li>
   {% endfor %}
 </ul>

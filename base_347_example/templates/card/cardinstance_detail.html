@@ -6,6 +6,13 @@
       {{ cardinstance.card.issuer }} {{ cardinstance.card.name }}
     </a>
 </h1>
+<form action="{% url 'cardinstance-delete' cardinstance.pk %}" method="get">
+  <button type='submit'>Delete this card</button>
+</form>
+
+<form action="{% url 'cardinstance-update' cardinstance.pk %}" method="get">
+  <button type='submit'>Edit this card</button>
+</form>
 
 <hr>
 <p class="{% if cardinstance.status == 'a' %}text-success

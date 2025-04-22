@@ -144,9 +144,10 @@ from django.views.generic.edit import UpdateView
 class CardInstanceUpdateView(UpdateView):
     model = CardInstance
     fields = [
-        'card_last_four', 'date_opened', 'date_closed', 'credit_limit',
-        'bonus_status', 'bonus_earned', 'user_notes', 'best_way_to_redeem_rewards',
-        'recommended_use_case', 'keep_card_after_1_year', 'status'
+        'status', 'card_last_four', 'date_opened', 'date_closed',
+        'credit_limit', 'bonus_status', 'date_bonus_earned', 'bonus_spending', 'bonus_length_days', 'bonus_amount',
+        'user_notes', 'best_way_to_redeem_rewards', 'recommended_use_case',
+        'keep_card_after_1_year',
     ]
     template_name = 'card/cardinstance_form.html'
 
@@ -164,7 +165,7 @@ from django.urls import reverse_lazy
 class CardInstanceDeleteView(DeleteView):
     model = CardInstance
     template_name = 'card/cardinstance_confirm_delete.html'
-    success_url = reverse_lazy('card-list')  # or wherever you want to redirect after deletion
+    success_url = reverse_lazy('my-cards')  # or wherever you want to redirect after deletion
 
     def get_queryset(self):
         return CardInstance.objects.filter(card_holder=self.request.user)
@@ -172,7 +173,7 @@ class CardInstanceDeleteView(DeleteView):
     
 class CardInstanceView(generic.DetailView):
     model = CardInstance
-    template_name = 'card/cardinstance_view.html'
+    template_name = 'card/cardinstance_detail.html'
     context_object_name = 'cardinstance'  # Add this
 
     

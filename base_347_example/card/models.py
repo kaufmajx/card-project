@@ -165,7 +165,7 @@ class Card(models.Model):
 class RewardCategory(models.Model):
     name = models.CharField(max_length=100, unique=True)
     description = models.TextField(blank=True)
-    is_generic = models.BooleanField(default=True)  # True = applies to most cards (e.g., dining), False = niche (e.g., "Chase Travel")
+    is_generic = models.BooleanField(default=True)  
 
     def __str__(self):
         return self.name
@@ -206,8 +206,6 @@ class CardInstance(models.Model):
     credit_limit = models.PositiveIntegerField(help_text='Enter your credit limit', null=True, blank=True)
     
     # Bonus
-    bonus_spending = models.PositiveIntegerField(help_text='Enter the spending requirement', null=True, blank=True)
-    bonus_length_days = models.PositiveIntegerField(help_text='Enter your number of days to hit spending requirement', null=True, blank=True)
     bonus_status = models.CharField(
         max_length=20,
         choices=[('Not Earned', 'Not Earned'), ('Earned', 'Earned'),],
@@ -216,7 +214,9 @@ class CardInstance(models.Model):
         blank=True
     )  
     date_bonus_earned = models.DateField(null=True, blank=True)
-    
+    bonus_spending = models.PositiveIntegerField(help_text='Enter the spending requirement', null=True, blank=True)
+    bonus_length_days = models.PositiveIntegerField(help_text='Enter your number of days to hit spending requirement', null=True, blank=True)
+    bonus_amount = models.PositiveIntegerField(help_text='Enter your the size of your bonus', null=True, blank=True)
     
     user_notes = models.TextField(null=True, blank=True)
     best_way_to_redeem_rewards = models.CharField(max_length=255, blank=True, null=True)
@@ -231,7 +231,7 @@ class CardInstance(models.Model):
 
     # Methods
     def get_absolute_url(self):
-        return reverse('cardinstance-view', kwargs={'pk': self.id})
+        return reverse('cardinstance-detail', kwargs={'pk': self.id})
 
 
 

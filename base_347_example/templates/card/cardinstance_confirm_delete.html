@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="container mt-5">
+    <h2>Delete Card Instance</h2>
+    <p>Are you sure you want to delete the following card instance?</p>
+
+    <ul>
+      <li><strong>Card:</strong> {{ object.card.issuer }} {{ object.card.name }}</li>
+      <li><strong>Last Four:</strong> {{ object.card_last_four }}</li>
+      <li><strong>Credit Limit:</strong> {{ object.credit_limit }}</li>
+      <li><strong>Status:</strong> {{ object.get_status_display }}</li>
+    </ul>
+
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Yes, delete</button>
+      <a href="{% url 'cardinstance-detail' cardinstance.pk %}" class="btn btn-secondary">Cancel</a>
+    </form>
+  </div>
+{% endblock %}
