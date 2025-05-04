@@ -3,47 +3,56 @@ from django.urls import reverse
 import uuid
 from django.conf import settings
 
-class LoungeOption(models.Model):
-    LOUNGE_CHOICES = [
-        ('Plaza Premium', 'Plaza Premium'),
-        ('Priority Pass', 'Priority Pass'),
-        ('American Express Centurion', 'American Express Centurion'),
-        ('Capital One Lounge', 'Capital One Lounge'),
-        ('Sapphire Lounge', 'Sapphire Lounge'),
-    ]
-    
-    name = models.CharField(max_length=100, choices=LOUNGE_CHOICES, unique=True)
+class LoungeOption(models.Model):  
+    name = models.CharField(max_length=100, unique=True)
 
     def __str__(self):
         return self.name
 
 
 class HotelOption(models.Model):
-    HOTEL_CHOICES = [
-        ('Marriott Gold', 'Marriott Gold'),
-        ('Hilton Gold', 'Hilton Gold'),
-        ('Hyatt Explorist', 'Hyatt Explorist'),
-    ]
-
-    name = models.CharField(max_length=100, choices=HOTEL_CHOICES, unique=True)
+    name = models.CharField(max_length=100, unique=True)
 
     def __str__(self):
         return self.name
 
 
 class RentalOption(models.Model):
-    RENTAL_CHOICES = [
-        ('Hertz Gold', 'Hertz Gold'),
-        ('Avis Preferred', 'Avis Preferred'),
-        ('National Emerald Club', 'National Emerald Club'),
-    ]
-
-    name = models.CharField(max_length=100, choices=RENTAL_CHOICES, unique=True)
+    name = models.CharField(max_length=100, unique=True)
 
     def __str__(self):
         return self.name
 
 
+class RewardCategory(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    description = models.TextField(blank=True)
+    is_generic = models.BooleanField(default=True)  
+
+    def __str__(self):
+        return self.name
+
+class CardReward(models.Model):
+    # card = models.ForeignKey(Card, on_delete=models.CASCADE, related_name="rewards")
+    category = models.ForeignKey(RewardCategory, on_delete=models.CASCADE)
+    multiplier = models.DecimalField(max_digits=4, decimal_places=2)
+    notes = models.TextField(blank=True)
+
+    # class Meta:
+    #     unique_together = ('card', 'category')
+
+    def __str__(self):
+        # return f"{self.card.name} - {self.multiplier}x on {self.category.name}"
+        return f"{self.multiplier}x on {self.category.name}"
+
+    
+class Credit(models.Model):
+    name = models.CharField(max_length=100, help_text="e.g., Streaming Credit, Hotel Credit")
+    value = models.CharField(max_length=50, help_text='e.g., "$10/month", "$50/year"')
+    # card = models.ForeignKey('Card', on_delete=models.CASCADE, related_name='credits')
+    terms = models.TextField(blank=True, null=True)
+    def __str__(self):
+        return f"{self.name}: {self.value}"
 
     
 class Card(models.Model):
@@ -137,20 +146,22 @@ class Card(models.Model):
         null=True,
         help_text="Select the point program this card earns."
     )
+    spending_multipliers = models.ManyToManyField(CardReward, blank=True)
+    foriegn_transaction_fee = models.BooleanField(default=True, blank=True, null=True)
     
     # Travel & Perks (Many-to-Many relationships)
     lounge_access = models.ManyToManyField(LoungeOption, blank=True)
     hotel_status = models.ManyToManyField(HotelOption, blank=True)
     rental_status = models.ManyToManyField(RentalOption, blank=True)
-    
+    credits = models.ManyToManyField(Credit, blank=True)
+
     # Larger fields
     protections_warranties = models.JSONField(default=dict, null=True, blank=True, help_text='Example format: {"Extended Warranty": {"Coverage": "$10,000", "Duration": "1 Year"}, "Price Protection": {"Coverage": "$500", "Period": "60 Days"}}') 
     travel_insurance = models.JSONField(default=dict, null=True, blank=True, help_text='Example format: {"Trip Cancellation": {"Coverage": "$5,000", "Reason": "Medical Emergency"}, "Baggage Delay": {"Min Delay": "6 hours", "Coverage": "$300"}}')
     protection_details = models.JSONField(default=dict, null=True, blank=True, help_text='Example format: {"Per Claim Limit": "$1,000", "Max Coverage": "$10,000"}')
     cell_protection = models.JSONField(default=dict, null=True, blank=True, help_text='Example format: {"Cell Phone Protection": {"Per Claim": "$600", "Period": "12 months"}}')  
-    credits = models.JSONField(default=dict, null=True, blank=True, help_text='Example format: {"Streaming Credit": "$10/month", "Hotel Credit": "$50/year}')  
     travel_delay_insurance = models.JSONField(default=dict, null=True, blank=True, help_text='Example format: {"Trip Delay Coverage": {"Coverage": "$500", "Min Delay": "6 hours"}}')
-
+    
     class Meta:
         app_label = 'card'
         
@@ -162,27 +173,6 @@ class Card(models.Model):
     def __str__(self):
         return f"{self.name} ({self.issuer})"
 
-class RewardCategory(models.Model):
-    name = models.CharField(max_length=100, unique=True)
-    description = models.TextField(blank=True)
-    is_generic = models.BooleanField(default=True)  
-
-    def __str__(self):
-        return self.name
-
-class CardReward(models.Model):
-    card = models.ForeignKey(Card, on_delete=models.CASCADE, related_name="rewards")
-    category = models.ForeignKey(RewardCategory, on_delete=models.CASCADE)
-    multiplier = models.DecimalField(max_digits=4, decimal_places=2)
-    notes = models.TextField(blank=True)
-
-    class Meta:
-        unique_together = ('card', 'category')
-
-    def __str__(self):
-        return f"{self.card.name} - {self.multiplier}x on {self.category.name}"
-    
-    
 class CardInstance(models.Model):
     """A typical class defining a model, derived from the Model class."""
     

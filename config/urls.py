@@ -9,7 +9,7 @@ from django.views.generic import TemplateView
 
 urlpatterns = [
     path("", TemplateView.as_view(template_name="pages/home.html"), name="home"),
-    path("/account/", TemplateView.as_view(template_name="pages/account.html"), name="account"), 
+    path("account/", TemplateView.as_view(template_name="pages/account.html"), name="account"), 
     # Django Admin, use {% url 'admin:index' %}
     path(settings.ADMIN_URL, admin.site.urls),
     # User management
