@@ -3,6 +3,15 @@
 from django.db import migrations, models
 
 
+def seed_cards(apps, schema_editor):
+    RewardCategory = apps.get_model('card', 'RewardCategory')
+    default_categories = [
+        "Dining", "Groceries", "Gas", "Travel", "Streaming", "Utilities", 
+        "Online Shopping", "Drugstores", "Fitness", "Entertainment"
+    ]
+    for name in default_categories:
+        RewardCategory.objects.get_or_create(name=name)
+
 class Migration(migrations.Migration):
 
     dependencies = [
@@ -15,4 +24,5 @@ class Migration(migrations.Migration):
             name='terms',
             field=models.TextField(blank=True, null=True),
         ),
+        migrations.RunPython(seed_cards),
     ]

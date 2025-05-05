@@ -204,3 +204,21 @@ class CardsByUserListView(LoginRequiredMixin,generic.ListView):
             .order_by('date_opened')
         )
       
+
+
+# Card comparison
+from django.shortcuts import render, get_list_or_404
+from .models import Card
+
+def compare_cards(request):
+    card_ids = request.GET.getlist('cards')
+    if not card_ids:
+        all_cards = Card.objects.all()
+        return render(request, 'card/card_select.html', {'all_cards': all_cards})
+
+    cards = get_list_or_404(Card, id__in=card_ids)
+    return render(request, 'card/compare.html', {'cards': cards})
+
+def card_select_view(request):
+    all_cards = Card.objects.all()
+    return render(request, 'card/card_select.html', {'all_cards': all_cards})

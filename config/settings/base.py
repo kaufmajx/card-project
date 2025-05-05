@@ -80,7 +80,6 @@ DJANGO_APPS = [
     # "django.contrib.humanize", # Handy template tags
     "django.contrib.admin",
     "django.forms",
-    'card',
 ]
 THIRD_PARTY_APPS = [
     "crispy_forms",
@@ -97,6 +96,7 @@ LOCAL_APPS = [
     "base_347_example.users",
     # Your stuff: custom apps go here
     "base_347_example.chat",
+    'base_347_example.card',
 ]
 # https://docs.djangoproject.com/en/dev/ref/settings/#installed-apps
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS

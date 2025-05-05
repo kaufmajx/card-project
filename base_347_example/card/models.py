@@ -5,14 +5,20 @@ from django.conf import settings
 
 class LoungeOption(models.Model):  
     name = models.CharField(max_length=100, unique=True)
-
+    
+    class Meta:
+        pass
+        
     def __str__(self):
         return self.name
 
 
 class HotelOption(models.Model):
     name = models.CharField(max_length=100, unique=True)
-
+    
+    class Meta:
+        pass
+        
     def __str__(self):
         return self.name
 
@@ -20,6 +26,9 @@ class HotelOption(models.Model):
 class RentalOption(models.Model):
     name = models.CharField(max_length=100, unique=True)
 
+    class Meta:
+        pass
+        
     def __str__(self):
         return self.name
 
@@ -29,6 +38,9 @@ class RewardCategory(models.Model):
     description = models.TextField(blank=True)
     is_generic = models.BooleanField(default=True)  
 
+    class Meta:
+        pass
+        
     def __str__(self):
         return self.name
 
@@ -40,6 +52,10 @@ class CardReward(models.Model):
 
     # class Meta:
     #     unique_together = ('card', 'category')
+    
+    class Meta:
+        pass
+        
 
     def __str__(self):
         # return f"{self.card.name} - {self.multiplier}x on {self.category.name}"
@@ -51,6 +67,10 @@ class Credit(models.Model):
     value = models.CharField(max_length=50, help_text='e.g., "$10/month", "$50/year"')
     # card = models.ForeignKey('Card', on_delete=models.CASCADE, related_name='credits')
     terms = models.TextField(blank=True, null=True)
+    
+    class Meta:
+        pass
+        
     def __str__(self):
         return f"{self.name}: {self.value}"
 
@@ -193,7 +213,7 @@ class CardInstance(models.Model):
     card_last_four = models.CharField(max_length=4, unique=True, help_text="Last four of the card", null=True, blank=True)  
     date_opened = models.DateField(null=True, blank=True)
     date_closed = models.DateField(null=True, blank=True)
-    credit_limit = models.PositiveIntegerField(help_text='Enter your credit limit', null=True, blank=True)
+    credit_limit = models.PositiveIntegerField(null=True, blank=True)
     
     # Bonus
     bonus_status = models.CharField(
