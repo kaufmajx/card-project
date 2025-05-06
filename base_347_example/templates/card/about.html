@@ -39,4 +39,22 @@
         <tr><td>New Personal Accounts in Last 2 Years</td><td>{{ new_personal_accounts_2yr }}</td></tr>
     </tbody>
 </table>
+
+<h2>Point Program Summary</h2>
+<table border="1">
+    <thead>
+        <tr>
+            <th>Point Currency</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for program, total in point_counts.items %}
+            <tr>
+                <td>{{ program }}</td>
+                <td>{{ total }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
 {% endblock %}

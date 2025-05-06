@@ -6,8 +6,9 @@
   <h1>Your Place for Digital Finance</h1>
   <p>Card Project handles your credit cards, bank bonuses, travel planning, budgeting, and spending alike</p>
   <br>
-  <br>
+  {% if request.user.is_authenticated != True %}
   <form action='accounts/signup/' method='GET'>
-  <button type='submit'>Sign up for free</button>
+  <button type='submit' class="btn btn-outline-secondary">Sign up for free</button>
+  {% endif %}
   </form>
 {% endblock %}

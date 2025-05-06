@@ -1,10 +1,13 @@
 {% extends "base.html" %}
 {% block content %}
   {% if cards_by_issuer %}
-    <h1>Card List</h1>    
-    <form action='/card/compare/' method='GET'>
-      <button type='submit'>Compare Cards</button>
-    </form>
+    <h1>Card List</h1>   
+    <div class="d-flex gap-2 mb-3">
+      <form action='/card/compare/' method='GET'>
+        <button type='submit' class="btn btn-outline-primary">Compare Cards</button>
+      </form>
+    </div> 
+
     {% for issuer, cards in cards_by_issuer %}
       <h5>{{ issuer }}</h5>
       <ul>

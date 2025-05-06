@@ -3,20 +3,29 @@
 {% block content %}
 <h1>Cards</h1>
 <form action='/card/add/' method='GET'>
-  <button type='submit'>Add a card</button>
+  <button type='submit' class="btn btn-outline-primary">Add a card</button>
 </form>
 
 {% if cardinstance_list %}
 <ul>
-
   {% for cardinst in cardinstance_list %}
-  <li>
-    <a href="{% url 'cardinstance-detail' cardinst.id %}">{{ cardinst.card.name }}</a> - #{{ cardinst.card_last_four }}
-  </li>
+    <li>
+      <a href="{% url 'cardinstance-detail' cardinst.id %}" style="
+        {% if cardinst.status == 'a' %}color: green;
+        {% elif cardinst.status == 'c' %}color: red;
+        {% elif cardinst.status == 'r' %}color: goldenrod;
+        {% elif cardinst.status == 'p' %}color: blue;
+        {% elif cardinst.status == 'd' %}color: purple;
+        {% else %}color: black;
+        {% endif %}
+      ">
+        {{ cardinst.card.name }}
+      </a> - #{{ cardinst.card_last_four }}
+    </li>
   {% endfor %}
 </ul>
-
 {% else %}
 <p>There are no active cards.</p>
 {% endif %}
+
 {% endblock %}

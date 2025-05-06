@@ -56,13 +56,23 @@ class CardListView(generic.ListView):
 class CardDetailView(generic.DetailView):
     model = Card
 
+from collections import defaultdict
 
 def credit_metrics(request):
     if not request.user.is_authenticated:
         return redirect('/accounts/login')
     
-    today = date.today()
     user_cards = CardInstance.objects.filter(card_holder=request.user)
+    point_counts = defaultdict(int)
+
+    for card in user_cards:
+        program = card.card.transferable_point_program
+        if program and card.bonus_status == 'Earned':
+            point_counts[program] += card.bonus_amount
+
+    point_counts = dict(sorted(point_counts.items()))    
+    
+    today = date.today()
     # Define time frames
     three_months_ago = today - timedelta(days=90)
     six_months_ago = today - timedelta(days=180)
@@ -133,6 +143,7 @@ def credit_metrics(request):
         'new_personal_accounts_6mo': new_personal_accounts_6mo,
         'new_personal_accounts_1yr': new_personal_accounts_1yr,
         'new_personal_accounts_2yr': new_personal_accounts_2yr,
+        'point_counts': dict(point_counts),
     }
     
     return render(request, 'card/about.html', context)
@@ -174,7 +185,9 @@ class CardInstanceDeleteView(DeleteView):
 class CardInstanceView(generic.DetailView):
     model = CardInstance
     template_name = 'card/cardinstance_detail.html'
-    context_object_name = 'cardinstance'  # Add this
+    context_object_name = 'cardinstance' 
+    
+
 
     
 
@@ -200,7 +213,6 @@ class CardsByUserListView(LoginRequiredMixin,generic.ListView):
     def get_queryset(self):
         return (
             CardInstance.objects.filter(card_holder=self.request.user)
-            .filter(status__exact='a')
             .order_by('date_opened')
         )
       
