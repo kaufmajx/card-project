@@ -20,3 +20,4 @@ channels_redis==4.2.1 # thanks aider
 gunicorn==23.0.0
 packaging==24.2
 psycopg2-binary==2.9.10
+dj_database_url==2.3.0
