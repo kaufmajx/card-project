@@ -1,42 +1,127 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h1>Credit Card Metrics</h1>
+<h1>Credit Card Issuer Metrics</h1>
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Metric</th>
-            <th>Value</th>
-        </tr>
-    </thead>
+{% for issuer in issuers %}
+<h3>{{ issuer }}</h3>
+<table class="issuer-table" border="1">
     <tbody>
-        <tr><td>Total Personal Credit Limit</td><td>${{ personal_credit_limit }}</td></tr>
-        <tr><td>Chase 5/24 Accounts</td><td>{{ chase_5_24_count }}</td></tr>
-        <tr><td>Average Age of Credit</td><td>{{ average_age_of_credit }} years</td></tr>
+        {% if issuer == "American Express" %}
+        <tr>
+            <td>AMEX 2/90</td>
+            <td class="{% if amex_2_90 >= 2 %}red{% endif %}">{{ amex_2_90 }}</td>
+        </tr>
+        <tr>
+            <td>AMEX 5 Card Limit</td>
+            <td class="{% if amex_5_card_limit >= 5 %}red{% endif %}">{{ amex_5_card_limit }}</td>
+        </tr>
+        <tr>
+            <td>Total Credit Limit</td>
+            <td>${{ amex_total_credit_limit }}</td>
+        </tr>
+        {% elif issuer == "Bank Of America" %}
+        <tr>
+            <td>BofA 2 in 2mo</td>
+            <td class="{% if bofa_2_2 >= 2 %}red{% endif %}">{{ bofa_2_2 }}</td>
+        </tr>
+        <tr>
+            <td>BofA 3 in 12mo</td>
+            <td class="{% if bofa_3_12 >= 3 %}red{% endif %}">{{ bofa_3_12 }}</td>
+        </tr>
+        <tr>
+            <td>BofA 4 in 24mo</td>
+            <td class="{% if bofa_4_24 >= 4 %}red{% endif %}">{{ bofa_4_24 }}</td>
+        </tr>
+        <tr>
+            <td>Total Credit Limit</td>
+            <td>${{ bofa_total_credit_limit }}</td>
+        </tr>
+        {% elif issuer == "Capital One" %}
+        <tr>
+            <td>CapOne 1/6</td>
+            <td class="{% if capone_1_6 >= 1 %}red{% endif %}">{{ capone_1_6 }}</td>
+        </tr>
+        <tr>
+            <td>Total Credit Limit</td>
+            <td>${{ capone_total_credit_limit }}</td>
+        </tr>
+        {% elif issuer == "Chase" %}
+        <tr>
+            <td>Chase 2/30</td>
+            <td class="{% if chase_2_30 >= 2 %}red{% endif %}">{{ chase_2_30 }}</td>
+        </tr>
+        <tr>
+            <td>Chase 5/24</td>
+            <td class="{% if chase_5_24_count >= 5 %}red{% endif %}">{{ chase_5_24_count }}</td>
+        </tr>
+        <tr>
+            <td>Total Credit Limit</td>
+            <td>${{ chase_total_credit_limit }}</td>
+        </tr>
+        {% elif issuer == "Citi" %}
+        <tr>
+            <td>Citi 2/65</td>
+            <td class="{% if citi_2_65 >= 2 %}red{% endif %}">{{ citi_2_65 }}</td>
+        </tr>
+        <tr>
+            <td>Total Credit Limit</td>
+            <td>${{ citi_total_credit_limit }}</td>
+        </tr>
+        {% endif %}
+    </tbody>
+</table>
+{% endfor %}
 
-        <tr><td>AMEX 2/90</td><td>{{ amex_2_90 }}</td></tr>
-        <tr><td>AMEX 5 Card Limit</td><td>{{ amex_5_card_limit }}</td></tr>
+<h3>General Metrics</h3>
+<table class="issuer-table" border="1">
+    <tbody>
+        <tr>
+            <td>Total Personal Credit Limit</td>
+            <td id="personalCreditLimit">${{ personal_credit_limit }}</td>
+        </tr>
+        <tr>
+            <td>Total Business Credit Limit</td>
+            <td>${{ business_credit_limit }}</td>
+        </tr>
+        <tr>
+            <td>Average Age of Credit</td>
+            <td>{{ average_age_of_credit }} years</td>
+        </tr>
 
-        <tr><td>BofA 2 in 2mo</td><td>{{ bofa_2_2 }}</td></tr>
-        <tr><td>BofA 3 in 12mo</td><td>{{ bofa_3_12 }}</td></tr>
-        <tr><td>BofA 4 in 24mo</td><td>{{ bofa_4_24 }}</td></tr>
+        <tr>
+            <td>Hard Pulls in Last 3 Months</td>
+            <td>{{ hard_pulls_3mo }}</td>
+        </tr>
+        <tr>
+            <td>Hard Pulls in Last 6 Months</td>
+            <td>{{ hard_pulls_6mo }}</td>
+        </tr>
+        <tr>
+            <td>Hard Pulls in Last 1 Year</td>
+            <td>{{ hard_pulls_1yr }}</td>
+        </tr>
+        <tr>
+            <td>Hard Pulls in Last 2 Years</td>
+            <td>{{ hard_pulls_2yr }}</td>
+        </tr>
 
-        <tr><td>CapOne 1/6</td><td>{{ capone_1_6 }}</td></tr>
-        <tr><td>Chase 2/30</td><td>{{ chase_2_30 }}</td></tr>
-        <tr><td>Citi 2/65</td><td>{{ citi_2_65 }}</td></tr>
-
-        <tr><td>Chase Total Credit Limit</td><td>${{ chase_total_credit_limit }}</td></tr>
-
-        <tr><td>Hard Pulls in Last 3 Months</td><td>{{ hard_pulls_3mo }}</td></tr>
-        <tr><td>Hard Pulls in Last 6 Months</td><td>{{ hard_pulls_6mo }}</td></tr>
-        <tr><td>Hard Pulls in Last 1 Year</td><td>{{ hard_pulls_1yr }}</td></tr>
-        <tr><td>Hard Pulls in Last 2 Years</td><td>{{ hard_pulls_2yr }}</td></tr>
-
-        <tr><td>New Personal Accounts in Last 3 Months</td><td>{{ new_personal_accounts_3mo }}</td></tr>
-        <tr><td>New Personal Accounts in Last 6 Months</td><td>{{ new_personal_accounts_6mo }}</td></tr>
-        <tr><td>New Personal Accounts in Last 1 Year</td><td>{{ new_personal_accounts_1yr }}</td></tr>
-        <tr><td>New Personal Accounts in Last 2 Years</td><td>{{ new_personal_accounts_2yr }}</td></tr>
+        <tr>
+            <td>New Personal Accounts in Last 3 Months</td>
+            <td>{{ new_personal_accounts_3mo }}</td>
+        </tr>
+        <tr>
+            <td>New Personal Accounts in Last 6 Months</td>
+            <td>{{ new_personal_accounts_6mo }}</td>
+        </tr>
+        <tr>
+            <td>New Personal Accounts in Last 1 Year</td>
+            <td>{{ new_personal_accounts_1yr }}</td>
+        </tr>
+        <tr>
+            <td>New Personal Accounts in Last 2 Years</td>
+            <td>{{ new_personal_accounts_2yr }}</td>
+        </tr>
     </tbody>
 </table>
 
@@ -50,11 +135,67 @@
     </thead>
     <tbody>
         {% for program, total in point_counts.items %}
-            <tr>
-                <td>{{ program }}</td>
-                <td>{{ total }}</td>
-            </tr>
+        <tr>
+            <td>{{ program }}</td>
+            <td>{{ total }}</td>
+        </tr>
         {% endfor %}
     </tbody>
 </table>
+
+<h2>Bonus Tracker</h2>
+{% if bonuses %}
+<table border="1">
+    <thead>
+        <tr>
+            <th>Card</th>
+            <th>Bonus Amount</th>
+            <th>Spending Requirement</th>
+            <th>Date Opened</th>
+            <th>Bonus Period</th>
+            <th>Days Remaining</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for card, details in bonuses.items %}
+        <tr>
+            <td>{{ card.card.name }} ({{ card.card_last_four }})</td>
+            <td>{{ details.0 }}</td>
+            <td>{{ details.1 }}</td>
+            <td>{{ details.2 }}</td>
+            <td>{{ details.3 }}</td>
+            <td>
+                {% if details.4 == "N/A" %}
+                N/A
+                {% else %}
+                {{ details.4 }} days
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No bonuses currently tracked.</p>
+{% endif %}
+
+<script>
+    const message = "You have {% bonuses.items.2.4 %} days left on your";
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+            Notification.requestPermission().then(perm => {
+                if (perm === "granted") {
+                    const notification = new Notification(`You have ${message}`, {
+                        body: "{}",
+                    });
+                    notification.addEventListener("close", (e) => {
+                        console.log("Notification closed", e);
+                    });
+                }
+            });
+        }
+
+    });
+</script>
 {% endblock %}

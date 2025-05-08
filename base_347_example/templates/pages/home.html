@@ -1,14 +1,35 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <br>
-  <br>
-  <h1>Your Place for Digital Finance</h1>
-  <p>Card Project handles your credit cards, bank bonuses, travel planning, budgeting, and spending alike</p>
-  <br>
-  {% if request.user.is_authenticated != True %}
-  <form action='accounts/signup/' method='GET'>
-  <button type='submit' class="btn btn-outline-secondary">Sign up for free</button>
-  {% endif %}
-  </form>
+<br>
+<br>
+<h1>Your Place for Digital Finance</h1>
+<p>Card Project handles your credit cards, bank bonuses, travel planning, budgeting, and spending alike</p>
+<br>
+{% if not request.user.is_authenticated %}
+<form action='accounts/signup/' method="get">
+  <button type="submit" class="btn btn-dark btn-lg">Sign up for free</button>
+</form>
+{% else %}
+<button type="button" class="btn btn-dark btn-lg" id="testAPI">Get Notifications</button>
+{% endif %}
+
+<script>
+  const btn = document.getElementById('testAPI');
+
+  btn.addEventListener("click", () => {
+    Notification.requestPermission().then(perm => {
+      if (perm === "granted") {
+        const notification = new Notification("Notifications allowed", {
+          body: "this is more text",
+          tag: "Page"
+        });
+        notification.addEventListener("close", (e) => {
+          console.log("Notification closed", e);
+        });
+      }
+    });
+  });
+
+</script>
 {% endblock %}

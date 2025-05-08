@@ -1,25 +1,17 @@
-from django.shortcuts import redirect, render
+from django.shortcuts import redirect, render, render, get_list_or_404
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 from .models import Card, CardInstance
 from django.views import generic
-from django.db.models import Sum
+from django.db.models import Sum, Q
 from django.contrib.auth.decorators import login_required
 from .forms import CardInstanceForm
 from datetime import date, timedelta
+from collections import defaultdict
+from django.views.generic.edit import DeleteView,UpdateView
 
 def base(request):
-    if request.user.is_authenticated:
-        return redirect('/account')
-    """View function for home page of site."""
-
-    context = {
-        # 'num_cards': num_cards,
-        # 'num_users': num_users,
-    }
-
-    # Render the HTML template index.html with the data in the context variable
-    return render(request, 'base.html', context=context)
+    return render(request, 'base.html')
 
 
 @login_required
@@ -56,21 +48,36 @@ class CardListView(generic.ListView):
 class CardDetailView(generic.DetailView):
     model = Card
 
-from collections import defaultdict
-
 def credit_metrics(request):
     if not request.user.is_authenticated:
         return redirect('/accounts/login')
     
     user_cards = CardInstance.objects.filter(card_holder=request.user)
     point_counts = defaultdict(int)
-
+    bonuses = {}
+    
     for card in user_cards:
         program = card.card.transferable_point_program
         if program and card.bonus_status == 'Earned':
             point_counts[program] += card.bonus_amount
+        
+        if card.bonus_status == "Not Earned":
+            if card.date_opened and card.bonus_length_days:
+                days_remaining = card.bonus_length_days - (date.today() - card.date_opened).days
+            else:
+                days_remaining = "N/A"
+            
+            bonuses[card] = [
+                card.bonus_amount,
+                card.bonus_spending,
+                card.date_opened,
+                card.bonus_length_days,
+                days_remaining
+            ]
 
     point_counts = dict(sorted(point_counts.items()))    
+    bonuses = dict(sorted(bonuses.items(), key=lambda x: x[1][4]))
+    
     
     today = date.today()
     # Define time frames
@@ -81,7 +88,7 @@ def credit_metrics(request):
 
     # Total Personal Credit Limit (Excludes Business Cards)
     personal_credit_limit = user_cards.filter(card__type__startswith='p').aggregate(total=Sum('credit_limit'))['total'] or 0
-
+    business_credit_limit = user_cards.filter(card__type__startswith='b').aggregate(total=Sum('credit_limit'))['total'] or 0
     # Chase 5/24 Rule - Count of new accounts in last 24 months
     chase_5_24_count = user_cards.filter(date_opened__gte=two_years_ago).count()
 
@@ -91,7 +98,7 @@ def credit_metrics(request):
 
     # Issuer-Specific Rules
     amex_2_90 = user_cards.filter(card__issuer='American Express', date_opened__gte=three_months_ago).count()
-    amex_5_card_limit = user_cards.filter(card__issuer='American Express').count()
+    amex_5_card_limit = user_cards.filter(Q(card__issuer='American Express') & Q(card__type='p') | Q(card__type='b')).count()
     
     bofa_2_2 = user_cards.filter(card__issuer='Bank Of America', date_opened__gte=today - timedelta(days=60)).count()
     bofa_3_12 = user_cards.filter(card__issuer='Bank Of America', date_opened__gte=one_year_ago).count()
@@ -103,6 +110,10 @@ def credit_metrics(request):
     citi_2_65 = user_cards.filter(card__issuer='Citi', date_opened__gte=today - timedelta(days=65)).count()
 
     chase_total_credit_limit = user_cards.filter(card__issuer='Chase').aggregate(total=Sum('credit_limit'))['total'] or 0
+    amex_total_credit_limit = user_cards.filter(card__issuer='American Express').aggregate(total=Sum('credit_limit'))['total'] or 0
+    citi_total_credit_limit = user_cards.filter(card__issuer='Citi').aggregate(total=Sum('credit_limit'))['total'] or 0
+    bofa_total_credit_limit = user_cards.filter(card__issuer='Bank Of America').aggregate(total=Sum('credit_limit'))['total'] or 0
+    capone_total_credit_limit = user_cards.filter(card__issuer='Capital One').aggregate(total=Sum('credit_limit'))['total'] or 0
 
     # Hard Pulls (assuming status='p' means pending application)
     hard_pulls_3mo = user_cards.filter(status='p', date_opened__gte=three_months_ago).count()
@@ -115,9 +126,14 @@ def credit_metrics(request):
     new_personal_accounts_6mo = user_cards.filter(card__type__startswith='p', date_opened__gte=six_months_ago).count()
     new_personal_accounts_1yr = user_cards.filter(card__type__startswith='p', date_opened__gte=one_year_ago).count()
     new_personal_accounts_2yr = user_cards.filter(card__type__startswith='p', date_opened__gte=two_years_ago).count()
-
+    issuers = [
+        "American Express", "Bank Of America", "Capital One",
+        "Chase", "Citi"
+    ]
+    #  "Barclaycard", "Discover", "USBank", "Wells Fargo"
     context = {
         'personal_credit_limit': personal_credit_limit,
+        'business_credit_limit': business_credit_limit, 
         'chase_5_24_count': chase_5_24_count,
         'average_age_of_credit': round(age_of_credit, 2),
 
@@ -133,7 +149,11 @@ def credit_metrics(request):
         'citi_2_65': citi_2_65,
 
         'chase_total_credit_limit': chase_total_credit_limit,
-
+        'amex_total_credit_limit': amex_total_credit_limit,
+        'citi_total_credit_limit': citi_total_credit_limit,
+        'capone_total_credit_limit': capone_total_credit_limit,
+        'bofa_total_credit_limit': bofa_total_credit_limit,
+        
         'hard_pulls_3mo': hard_pulls_3mo,
         'hard_pulls_6mo': hard_pulls_6mo,
         'hard_pulls_1yr': hard_pulls_1yr,
@@ -144,13 +164,15 @@ def credit_metrics(request):
         'new_personal_accounts_1yr': new_personal_accounts_1yr,
         'new_personal_accounts_2yr': new_personal_accounts_2yr,
         'point_counts': dict(point_counts),
+        'bonuses': dict(bonuses),
+        'issuers': issuers,
     }
     
     return render(request, 'card/about.html', context)
 
 
 
-from django.views.generic.edit import UpdateView
+
 
 class CardInstanceUpdateView(UpdateView):
     model = CardInstance
@@ -170,8 +192,6 @@ class CardInstanceUpdateView(UpdateView):
         return reverse('cardinstance-detail', kwargs={'pk': self.object.pk})
     
     
-from django.views.generic.edit import DeleteView
-from django.urls import reverse_lazy
 
 class CardInstanceDeleteView(DeleteView):
     model = CardInstance
@@ -218,9 +238,6 @@ class CardsByUserListView(LoginRequiredMixin,generic.ListView):
       
 
 
-# Card comparison
-from django.shortcuts import render, get_list_or_404
-from .models import Card
 
 def compare_cards(request):
     card_ids = request.GET.getlist('cards')

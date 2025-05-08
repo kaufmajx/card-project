@@ -1,3 +1,4 @@
+import datetime
 from django.db import models
 from django.urls import reverse
 import uuid
@@ -209,10 +210,10 @@ class CardInstance(models.Model):
                           help_text="Unique ID for this particular book across whole library")
     card_holder = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True) 
     card = models.ForeignKey('Card', on_delete=models.RESTRICT, null=True, blank=True)
-    status = models.CharField(max_length=120,choices=STATUS, default='a', help_text="Choose status", null=True, blank=True)
-    card_last_four = models.CharField(max_length=4, unique=True, help_text="Last four of the card", null=True, blank=True)  
-    date_opened = models.DateField(null=True, blank=True)
-    date_closed = models.DateField(null=True, blank=True)
+    status = models.CharField(max_length=120,choices=STATUS, default='a', null=True, blank=True)
+    card_last_four = models.CharField(max_length=4, null=True, blank=True)  
+    date_opened = models.DateField(null=True, blank=True, help_text="Format: YYYY-MM-DD", default=datetime.date.today)
+    date_closed = models.DateField(null=True, blank=True, help_text="Format: YYYY-MM-DD")
     credit_limit = models.PositiveIntegerField(null=True, blank=True)
     
     # Bonus
@@ -223,10 +224,10 @@ class CardInstance(models.Model):
         null=True, 
         blank=True
     )  
-    date_bonus_earned = models.DateField(null=True, blank=True)
-    bonus_spending = models.PositiveIntegerField(help_text='Enter the spending requirement', null=True, blank=True)
+    date_bonus_earned = models.DateField(null=True, blank=True, help_text="Leave blank if not earned")
+    bonus_spending = models.PositiveIntegerField(help_text='Spending requirement', null=True, blank=True)
     bonus_length_days = models.PositiveIntegerField(help_text='Enter your number of days to hit spending requirement', null=True, blank=True)
-    bonus_amount = models.PositiveIntegerField(help_text='Enter your the size of your bonus', null=True, blank=True)
+    bonus_amount = models.PositiveIntegerField(help_text='Either number of points or amount of cashback', null=True, blank=True)
     
     user_notes = models.TextField(null=True, blank=True)
     best_way_to_redeem_rewards = models.CharField(max_length=255, blank=True, null=True)
