@@ -72,9 +72,9 @@ elif len(sys.argv) > 0 and sys.argv[1] != 'collectstatic':
     DATABASES = {
         "default": dj_database_url.parse(os.environ.get("DATABASE_URL")),
     }
-DATABASES["default"]["ATOMIC_REQUESTS"] = True
+# DATABASES["default"]["ATOMIC_REQUESTS"] = True
 # for testing channels as in the end of the tutorial https://channels.readthedocs.io/en/latest/tutorial/part_4.html
-DATABASES["default"]["TEST"] = {"NAME": BASE_DIR / "db.sqlite3"}
+# DATABASES["default"]["TEST"] = {"NAME": BASE_DIR / "db.sqlite3"}
 # https://docs.djangoproject.com/en/stable/ref/settings/#std:setting-DEFAULT_AUTO_FIELD
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
