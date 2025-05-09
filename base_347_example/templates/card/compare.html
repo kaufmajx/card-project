@@ -1,82 +1,92 @@
 {% extends "base.html" %}
-{% block content %}
-{% if error %}
-    <p style="color:red;">{{ error }}</p>
-{% endif %}
+{% block sidebar_actions %}
+<form action="/card/compare/" method="GET" class="mb-3">
+  <button type="submit" class="btn btn-primary w-100">Compare Other Cards</button>
+</form>
+{% endblock %}
 
-{% if cards %}
-    <h2>Card Comparison</h2>
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Field</th>
-                {% for card in cards %}
-                    <th>{{ card.name }}</th>
-                {% endfor %}
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Issuer</td>
-                {% for card in cards %}
-                    <td>{{ card.issuer }}</td>
-                {% endfor %}
-            </tr>
-            <tr>
-                <td>Annual Fee</td>
-                {% for card in cards %}
-                    <td>${{ card.annual_fee }}</td>
-                {% endfor %}
-            </tr>
-            <tr>
-                <td>Rewards Type</td>
-                {% for card in cards %}
-                    <td>{{ card.get_rewards_type_display }}</td>
-                {% endfor %}
-            </tr>
-            <tr>
-                <td>Point Program</td>
-                {% for card in cards %}
-                    <td>{{ card.transferable_point_program }}</td>
-                {% endfor %}
-            </tr>
-            <tr>
-                <td>Lounge Access</td>
-                {% for card in cards %}
-                    <td>
-                        {% for lounge in card.lounge_access.all %}
-                            {{ lounge.name }}<br>
-                        {% empty %}
-                            None
-                        {% endfor %}
-                    </td>
-                {% endfor %}
-            </tr>
-            <tr>
-                <td>Credits</td>
-                {% for card in cards %}
-                    <td>
-                        {% for credit in card.credits.all %}
-                            {{ credit.name }}: {{ credit.value }}<br>
-                        {% empty %}
-                            None
-                        {% endfor %}
-                    </td>
-                {% endfor %}
-            </tr>
-            <tr>
-                <td>Spending Multipliers</td>
-                {% for card in cards %}
-                    <td>
-                        {% for reward in card.spending_multipliers.all %}
-                            {{ reward }}<br>
-                        {% empty %}
-                            None
-                        {% endfor %}
-                    </td>
-                {% endfor %}
-            </tr>
-        </tbody>
+{% block content %}
+<div class="container py-4">
+  {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+  {% endif %}
+
+  {% if cards %}
+  <h2 class="mb-4">Card Comparison</h2>
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle text-center">
+      <thead class="table-dark">
+        <tr>
+          <th scope="col">Field</th>
+          {% for card in cards %}
+          <th scope="col">{{ card.name }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Issuer</th>
+          {% for card in cards %}
+          <td>{{ card.issuer }}</td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <th scope="row">Annual Fee</th>
+          {% for card in cards %}
+          <td>${{ card.annual_fee }}</td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <th scope="row">Rewards Type</th>
+          {% for card in cards %}
+          <td>{{ card.get_rewards_type_display }}</td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <th scope="row">Point Program</th>
+          {% for card in cards %}
+          <td>{{ card.transferable_point_program }}</td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <th scope="row">Lounge Access</th>
+          {% for card in cards %}
+          <td>
+            {% for lounge in card.lounge_access.all %}
+              <span class="badge bg-info text-dark mb-1">{{ lounge.name }}</span><br>
+            {% empty %}
+              <span class="text-muted">None</span>
+            {% endfor %}
+          </td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <th scope="row">Credits</th>
+          {% for card in cards %}
+          <td>
+            {% for credit in card.credits.all %}
+              <span class="badge bg-success mb-1">{{ credit.name }}: ${{ credit.value }}</span><br>
+            {% empty %}
+              <span class="text-muted">None</span>
+            {% endfor %}
+          </td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <th scope="row">Spending Multipliers</th>
+          {% for card in cards %}
+          <td>
+            {% for reward in card.spending_multipliers.all %}
+              <span class="badge bg-warning text-dark mb-1">{{ reward }}</span><br>
+            {% empty %}
+              <span class="text-muted">None</span>
+            {% endfor %}
+          </td>
+          {% endfor %}
+        </tr>
+      </tbody>
     </table>
-{% endif %}
+  </div>
+  {% endif %}
+</div>
 {% endblock %}

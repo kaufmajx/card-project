@@ -1,31 +1,50 @@
 {% extends "base.html" %}
 
-{% block content %}
-<h1>Cards</h1>
+{% block sidebar_actions %}
 <form action='/card/add/' method='GET'>
-  <button type='submit' class="btn btn-outline-primary">Add a card</button>
+  <button type='submit' class="btn btn-primary w-100">Add a card</button>
 </form>
+{% endblock %}
 
-{% if cardinstance_list %}
-<ul>
-  {% for cardinst in cardinstance_list %}
-    <li>
-      <a href="{% url 'cardinstance-detail' cardinst.id %}" style="
-        {% if cardinst.status == 'a' %}color: green;
-        {% elif cardinst.status == 'c' %}color: red;
-        {% elif cardinst.status == 'r' %}color: goldenrod;
-        {% elif cardinst.status == 'p' %}color: blue;
-        {% elif cardinst.status == 'd' %}color: purple;
-        {% else %}color: black;
-        {% endif %}
-      ">
-        {{ cardinst.card.name }}
-      </a> - #{{ cardinst.card_last_four }}
-    </li>
-  {% endfor %}
-</ul>
-{% else %}
-<p>There are no active cards.</p>
-{% endif %}
-
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-md-9">
+      <h1 class="mb-4">Your Cards</h1>
+      {% if cards_by_issuer %}
+        {% for issuer, cards in cards_by_issuer %}
+        <div class="card mb-3">
+          <div class="card-header bg-secondary text-white">
+            <h5>{{ issuer }}</h5>
+          </div>
+          <ul class="list-group list-group-flush">
+            {% for card in cards %}
+              {% if card.pk %}
+              <li class="list-group-item">
+                <a href="{% url 'cardinstance-detail' card.id %}" style="
+                  {% if card.status == 'a' %}color: brightblue;
+                  {% elif card.status == 'c' %}color: red;
+                  {% elif card.status == 'r' %}color: goldenrod;
+                  {% elif card.status == 'p' %}color: green;
+                  {% elif card.status == 'd' %}color: purple;
+                  {% else %}color: black;
+                  {% endif %}; text-decoration:none">
+                 {{ card.card.name }}
+                </a> - #{{ card.card_last_four }}
+              </li>
+              {% else %}
+              <li class="list-group-item text-muted">No valid card found</li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        </div>
+        {% endfor %}
+      {% else %}
+      <div class="alert alert-warning" role="alert">
+        There are no cards in the library.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
 {% endblock %}

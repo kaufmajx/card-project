@@ -1,11 +1,6 @@
 {% extends "base.html" %}
 
-{% block content %}
-<br>
-<br>
-<h1>Your Place for Digital Finance</h1>
-<p>Card Project handles your credit cards, bank bonuses, travel planning, budgeting, and spending alike</p>
-<br>
+{% block sidebar_actions %}
 {% if not request.user.is_authenticated %}
 <form action='accounts/signup/' method="get">
   <button type="submit" class="btn btn-dark btn-lg">Sign up for free</button>
@@ -13,6 +8,13 @@
 {% else %}
 <button type="button" class="btn btn-dark btn-lg" id="testAPI">Get Notifications</button>
 {% endif %}
+{% endblock %}
+{% block content %}
+<br>
+<br>
+<h1>Your Place for Digital Finance</h1>
+<p>Card Project handles your credit cards, bank bonuses, travel planning, budgeting, and spending alike</p>
+<br>
 
 <script>
   const btn = document.getElementById('testAPI');

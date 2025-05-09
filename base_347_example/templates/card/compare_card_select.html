@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Select Cards to Compare</h1>
+  <form method="get" action="{% url 'compare-cards' %}">
+    {% for card in all_cards %}
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="cards" value="{{ card.id }}">
+        <label class="form-check-label">
+          {{ card.issuer }} {{ card.name }}
+        </label>
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-dark">Compare</button>
+  </form>
+{% endblock %}

@@ -1,50 +1,57 @@
 {% extends "base.html" %}
 
-{% block content %}
-<h1>
-    <a href="{% url 'card-detail' cardinstance.card.pk %}">
-      {{ cardinstance.card.issuer }} {{ cardinstance.card.name }}
-    </a>
-</h1>
-
-<div class="d-flex gap-2 mb-3">
+{% block sidebar_actions %}
   <form action="{% url 'cardinstance-delete' cardinstance.pk %}" method="get">
-    <button type='submit' class="btn btn-outline-danger">Delete this card</button>
+    <button type='submit' class="btn btn-danger w-100">Delete this card</button>
   </form>
-
+  <br>
   <form action="{% url 'cardinstance-update' cardinstance.pk %}" method="get">
-    <button type='submit' class="btn btn-outline-primary">Edit this card</button>
+    <button type='submit' class="btn btn-primary w-100">Edit this card</button>
   </form>
-</div>
+{% endblock %}
 
-<hr>
+{% block content %}
+<div class="container py-4">
+  <div class="card shadow-sm">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+      <h2 class="mb-0">
+        {{ cardinstance.card.issuer }} {{ cardinstance.card.name }}
+      </h2>
+    </div>
 
-<div class="card mb-3 p-3" style="width: 100%; display: flex; flex-wrap: wrap; gap: 1.5rem;">
-  <div class="me-4">
-    <p class="{% if cardinstance.status == 'a' %}text-success
-              {% elif cardinstance.status == 'c' %}text-danger
-              {% elif cardinstance.status == 'r' %}text-warning
-              {% elif cardinstance.status == 'p' %}text-primary
-              {% elif cardinstance.status == 'd' %}text-purple
-              {% else %}text-muted{% endif %}">
-        <strong>Status:</strong> {{ cardinstance.get_status_display }}
-    </p>
+    <div class="card-body">
+      <h4>Card Instance Details</h4>
+      
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <p><strong>Status:</strong> 
+            <span class="badge 
+              {% if cardinstance.status == 'a' %}bg-success{% elif cardinstance.status == 'c' %}bg-danger{% elif cardinstance.status == 'r' %}bg-warning{% elif cardinstance.status == 'p' %}bg-primary{% elif cardinstance.status == 'd' %}bg-secondary{% else %}bg-muted{% endif %}">
+              {{ cardinstance.get_status_display }}
+            </span>
+          </p>
+          <p><strong>Card Last Four:</strong> {{ cardinstance.card_last_four }}</p>
+          <p><strong>Credit Limit:</strong> {{ cardinstance.credit_limit }}</p>
+          <p><strong>Bonus Requirement:</strong> {{ cardinstance.bonus_spending }}</p>
+          <p><strong>Bonus Length:</strong> {{ cardinstance.bonus_length_days }} days</p>
+          <p><strong>Bonus Status:</strong> {{ cardinstance.get_bonus_status_display }}</p>
+          <p><strong>Date Bonus Earned:</strong> {{ cardinstance.date_bonus_earned }}</p>
+        </div>
 
-    <p><strong>Card Last Four:</strong> {{ cardinstance.card_last_four }}</p>
-    <p><strong>Credit Limit:</strong> {{ cardinstance.credit_limit }}</p>
-    <p><strong>Bonus Requirement:</strong> {{ cardinstance.bonus_spending }}</p>
-    <p><strong>Bonus Length (days):</strong> {{ cardinstance.bonus_length_days }}</p>
-    <p><strong>Bonus Status:</strong> {{ cardinstance.get_bonus_status_display }}</p>
-    <p><strong>Date Bonus Earned:</strong> {{ cardinstance.date_bonus_earned }}</p>
-  </div>
+        <div class="col-md-6">
+          <p><strong>Opened:</strong> {{ cardinstance.date_opened }}</p>
+          <p><strong>Closed:</strong> {{ cardinstance.date_closed }}</p>
+          <p><strong>Redeem Method:</strong> {{ cardinstance.best_way_to_redeem_rewards }}</p>
+          <p><strong>Use Case:</strong> {{ cardinstance.recommended_use_case }}</p>
+          <p><strong>Keep After 1 Year:</strong> {{ cardinstance.keep_card_after_1_year }}</p>
+          <p><strong>User Notes:</strong> {{ cardinstance.user_notes|default:"—" }}</p>
+        </div>
+      </div>
 
-  <div class="me-4">
-    <p><strong>Opened:</strong> {{ cardinstance.date_opened }}</p>
-    <p><strong>Closed:</strong> {{ cardinstance.date_closed }}</p>
-    <p><strong>Redeem Method:</strong> {{ cardinstance.best_way_to_redeem_rewards }}</p>
-    <p><strong>Use Case:</strong> {{ cardinstance.recommended_use_case }}</p>
-    <p><strong>Keep After 1 Year:</strong> {{ cardinstance.keep_card_after_1_year }}</p>
-    <p><strong>User Notes:</strong> {{ cardinstance.user_notes }}</p>
+      <div class="mt-4">
+        <a href="{% url 'cardinstance-detail' cardinstance.pk %}" class="btn btn-outline-primary">View Card Details</a>
+      </div>
+    </div>
   </div>
 </div>
 {% endblock %}

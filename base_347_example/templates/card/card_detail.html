@@ -1,73 +1,135 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h1>{{ card.issuer }} {{ card.name }}</h1>
+<div class="container py-4">
+  <div class="card shadow-sm">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+      <h2 class="mb-0">{{ card.issuer }} {{ card.name }}</h2>
+      <span class="badge bg-light text-dark">{{ card.get_type_display }}</span>
+    </div>
 
-<!-- Displaying various fields of the Card model -->
-<p><strong>Card Type:</strong> {{ card.get_type_display }}</p>
-<p><strong>Annual Fee:</strong> ${{ card.annual_fee }}</p>
-<p><strong>First Year Waived:</strong> {{ card.first_year_waived }}</p>
-<p><strong>Rewards Type:</strong> {{ card.get_rewards_type_display }}</p>
-<p><strong>Foreign Transaction Fee:</strong> {{ card.fx_fee }}</p>
-<h3>Reward Multipliers</h3>
-<ul>
-  {% for reward in card.rewards.all %}
-  <li>{{ reward.multiplier }}x on {{ reward.category.name }}{% if reward.notes %} - {{ reward.notes }}{% endif %}</li>
-  {% empty %}
-  <li>No rewards listed.</li>
-  {% endfor %}
-</ul>
-<!-- Travel & Perks Section -->
-<h3>Travel & Perks</h3>
-<p><strong>Annual Travel Credit:</strong> {{ card.annual_travel_credit }}</p>
-<p><strong>TSA PreCheck Credit:</strong> {{ card.tsa_precheck_credit }}</p>
-<p><strong>Clear Credit:</strong> {{ card.clear_credit }}</p>
+    <div class="card-body">
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <p><strong>Annual Fee:</strong> ${{ card.annual_fee|default:"0" }}</p>
+          <p><strong>First Year Waived:</strong> {{ card.first_year_waived|yesno:"Yes,No" }}</p>
+          <p><strong>Rewards Type:</strong> <span class="badge bg-success">{{ card.get_rewards_type_display }}</span>
+          </p>
+        </div>
+        <div class="col-md-6">
+          <p><strong>Foreign Transaction Fee:</strong>
+            {% if card.fx_fee %}
+            <span class="text-danger">Yes</span>
+            {% else %}
+            <span class="text-success">No</span>
+            {% endif %}
+          </p>
+          {% if card.transferable_point_program %}
+          <p><strong>Points Program:</strong> {{ card.transferable_point_program }}</p>
+          {% endif %}
+        </div>
+      </div>
 
-<p><strong>Lounge Access:</strong> {{ card.get_lounge_access }}</p>
-<p><strong>Hotel Rental Status:</strong> {{ card.get_hotel_rental_status }}</p>
+      <!-- Reward Multipliers -->
+      <h4 class="mt-4">Reward Multipliers</h4>
+      <ul class="list-group mb-3">
+        {% for reward in card.rewards.all %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>{{ reward.multiplier }}x on {{ reward.category.name }}</span>
+          {% if reward.notes %}
+          <small class="text-muted">{{ reward.notes }}</small>
+          {% endif %}
+        </li>
+        {% empty %}
+        <li class="list-group-item text-muted">No rewards listed.</li>
+        {% endfor %}
+      </ul>
 
-<!-- Protections & Warranties -->
-<h4>Protections & Warranties</h4>
-<pre>{{ card.protections_warranties|json_script:"protections" }}</pre> <!-- This will show JSON data if needed -->
+      <!-- Travel & Perks -->
+      <h4>Travel & Perks</h4>
+      <ul class="list-group mb-3">
+        <li class="list-group-item"><strong>Annual Travel Credit:</strong> {{ card.annual_travel_credit|default:"—" }}
+        </li>
+        <li class="list-group-item"><strong>TSA PreCheck Credit:</strong> {{ card.tsa_precheck_credit|yesno:"Yes,No" }}
+        </li>
+        <li class="list-group-item"><strong>Clear Credit:</strong> {{ card.clear_credit|yesno:"Yes,No" }}</li>
+        <li class="list-group-item"><strong>Lounge Access:</strong> {{ card.get_lounge_access|default:"None" }}</li>
+        <li class="list-group-item"><strong>Hotel & Rental Status:</strong> {{
+          card.get_hotel_rental_status|default:"None" }}</li>
+      </ul>
 
-<!-- Travel Insurance -->
-<h4>Travel Insurance</h4>
-<pre>{{ card.travel_insurance|json_script:"travel_insurance" }}</pre> <!-- Shows the insurance details -->
+      <!-- Credits -->
+      <h3>Credits</h3>
+      {% if card.credits.all %}
+      <ul class="list-group mb-4">
+        {% for credit in card.credits.all %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span>
+            <strong>{{ credit.name }}</strong>
+            {% if credit.notes %}
+            <br><small class="text-muted">{{ credit.notes }}</small>
+            {% endif %}
+          </span>
+          {% if credit.value %}
+          <span class="badge bg-success rounded-pill">${{ credit.value }}</span>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-muted">No credits listed.</p>
+      {% endif %}
 
-<!-- Protection Details -->
-<h4>Protection Details</h4>
-<pre>{{ card.protection_details|json_script:"protection_details" }}</pre>
+      <!-- Protections Section -->
+      <h4 class="mt-4">Protections & Warranties</h4>
+      <div class="bg-light p-3 rounded mb-3">
+        <pre class="mb-0 small">{{ card.protections_warranties|json_script:"protections" }}</pre>
+      </div>
 
-<!-- Streaming & Cell Protection -->
-<h4>Streaming & Cell Protection</h4>
-<pre>{{ card.streaming_cell_protection|json_script:"streaming_cell" }}</pre>
+      <h4>Travel Insurance</h4>
+      <div class="bg-light p-3 rounded mb-3">
+        <pre class="mb-0 small">{{ card.travel_insurance|json_script:"travel_insurance" }}</pre>
+      </div>
 
-<!-- Travel Delay Insurance -->
-<h4>Travel Delay Insurance</h4>
-<pre>{{ card.travel_delay_insurance|json_script:"travel_delay" }}</pre>
+      <h4>Protection Details</h4>
+      <div class="bg-light p-3 rounded mb-3">
+        <pre class="mb-0 small">{{ card.protection_details|json_script:"protection_details" }}</pre>
+      </div>
 
-<!-- Card Instances -->
+      <h4>Streaming & Cell Protection</h4>
+      <div class="bg-light p-3 rounded mb-3">
+        <pre class="mb-0 small">{{ card.streaming_cell_protection|json_script:"streaming_cell" }}</pre>
+      </div>
 
-<div style="margin-left:20px;margin-top:20px">
-  <h4>Card Instances:</h4>
-  {% for card_instance in card.cardinstance_set.all %}
-  {% if card_instance.card_holder.username == request.user.username %}
-  <hr />
-  <p
-    class="{% if card_instance.status == 'a' %}text-success{% elif card_instance.status == 'm' %}text-danger{% else %}text-warning{% endif %}">
-    {{ card_instance.get_status_display }}
-  </p>
-  <p><strong>Card Last Four Digits:</strong> {{ card_instance.card_last_four }}</p>
-  <p><strong>Credit Limit:</strong> {{ card_instance.credit_limit }}</p>
-  <p><strong>Bonus Status:</strong> {{ card_instance.get_bonus_status_display }}</p>
-  <p><strong>Bonus Earned:</strong> {{ card_instance.date_bonus_earned }}</p>
-  <p><strong>Notes:</strong> {{ card_instance.user_notes }}</p>
-  <p><strong>Recommended Use Case:</strong> {{ card_instance.recommended_use_case }}</p>
-  <p><strong>Keep Card After 1 Year:</strong> {{ card_instance.keep_card_after_1_year }}</p>
-  {% endif %}
+      <h4>Travel Delay Insurance</h4>
+      <div class="bg-light p-3 rounded mb-3">
+        <pre class="mb-0 small">{{ card.travel_delay_insurance|json_script:"travel_delay" }}</pre>
+      </div>
 
-  {% endfor %}
-
+      <!-- Card Instances -->
+      {% if card.cardinstance_set.exists %}
+      <h4 class="mt-5">Your Card Instances</h4>
+      {% for instance in card.cardinstance_set.all %}
+      {% if instance.card_holder == request.user %}
+      <div class="border-top pt-3 mt-3">
+        <p
+          class="fw-bold {% if instance.status == 'a' %}text-success{% elif instance.status == 'm' %}text-danger{% else %}text-warning{% endif %}">
+          {{ instance.get_status_display }}
+        </p>
+        <p><strong>Last Four Digits:</strong> {{ instance.card_last_four }}</p>
+        <p><strong>Credit Limit:</strong> ${{ instance.credit_limit }}</p>
+        <p><strong>Bonus Status:</strong> {{ instance.get_bonus_status_display }}</p>
+        <p><strong>Date Bonus Earned:</strong> {{ instance.date_bonus_earned }}</p>
+        <p><strong>Notes:</strong> {{ instance.user_notes|default:"—" }}</p>
+        <p><strong>Recommended Use Case:</strong> {{ instance.recommended_use_case|default:"—" }}</p>
+        <p><strong>Keep After 1 Year:</strong> {{ instance.keep_card_after_1_year|yesno:"Yes,No" }}</p>
+        <a href="{% url 'cardinstance-detail' instance.id %}" class="btn btn-outline-primary btn-sm">View Card
+          Instance</a>
+      </div>
+      {% endif %}
+      {% endfor %}
+      {% endif %}
+    </div>
+  </div>
 </div>
-
 {% endblock %}

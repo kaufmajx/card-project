@@ -12,9 +12,9 @@
     {% endblock title %}
   </title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="cookie cutter for 347" />
   <meta name="author" content="Jelal Kaufman" />
   <link rel="icon" href="{% static 'images/favicons/wallet.ico' %}" />
+
   {% block css %}
   <!-- Latest compiled and minified Bootstrap CSS -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.2.3/css/bootstrap.min.css"
@@ -22,82 +22,25 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
   <!-- Your stuff: Third-party CSS libraries go here -->
   <!-- This file stores project-specific CSS -->
-
-
   <link href="{% static 'css/project.css' %}" rel="stylesheet" />
-
-
   {% endblock css %}
   <!-- Le javascript
     ================================================== -->
   {# Placed at the top of the document so pages load faster with defer #}
   {% block javascript %}
-
-
   <!-- Bootstrap JS -->
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.2.3/js/bootstrap.min.js"
     integrity="sha512-1/RvZTcCDEUjY/CypiMz+iqqtaoQfAITmNSJY17Myp4Ms5mdxPS5UV7iOfdZoxcGhzFbOm6sntTKJppjvuhg4g=="
     crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <!-- Your stuff: Third-party javascript libraries go here -->
-
-
   <!-- place project specific Javascript in this file -->
-
-
   <script defer src="{% static 'js/project.js' %}"></script>
-
-
   {% endblock javascript %}
-  <!-- <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-    }
-
-    .container {
-      display: flex;
-      min-height: 100vh;
-    }
-
-    .sidebar {
-      width: 220px;
-      background-color: #2c3e50;
-      padding: 20px;
-      color: white;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-    }
-
-    .sidebar h2 {
-      font-size: 20px;
-      margin-bottom: 20px;
-    }
-
-    .sidebar a {
-      display: block;
-      color: white;
-      text-decoration: none;
-      margin: 10px 0;
-      padding: 10px;
-      background-color: #34495e;
-      border-radius: 4px;
-      transition: background-color 0.2s;
-    }
-
-    .sidebar a:hover {
-      background-color: grey;
-    }
-
-    .main-content {
-      flex-grow: 1;
-    }
-  </style> -->
 </head>
 
 <body class="{% block bodyclass %}{% endblock bodyclass %}">
   {% block body %}
-  <div class="mb-1">
+  <div class="mb-1 g-0">
     <nav class="navbar navbar-expand-md navbar-light bg-light">
       <div class="container-fluid">
         <button class="navbar-toggler navbar-toggler-right" type="button" data-bs-toggle="collapse"
@@ -116,7 +59,7 @@
               <a class="nav-link" href="{% url 'cards' %}">All Cards</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="{% url 'about' %}">Card Metrics</a>
+              <a class="nav-link" href="{% url 'metrics' %}">Card Metrics</a>
             </li>
             <li class="nav-item">
               <a class="nav-link" href="{% url 'my-cards' %}">My Cards</a>
@@ -145,44 +88,46 @@
       </div>
     </nav>
   </div>
-  <div class="container">
-    {% if messages %}
-    {% for message in messages %}
-    <div class="alert alert-dismissible {% if message.tags %}alert-{{ message.tags }}{% endif %}">
-      {{ message }}
-      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-    {% endfor %}
-    {% endif %}
-    <div class="container">
-      <!-- <div class="sidebar">
-        <h2>Actions</h2>
-        <a href="{% url 'cards' %}">View All Cards</a>
-        <a href="{% url 'create-card-instance' %}">Add Card</a>
-        <a href="{% url 'compare-cards}">Compare Cards</a>
-      </div> -->
-      {% block main %}
-      {% block content %}
-      <p>Use this document as a way to quick start any new project.</p>
-      {% endblock content %}
-      {% endblock main %}
+    <div class="container-fluid">
+      <div class="row g-0"> <!-- Remove gutters between columns -->
 
+        <div class="col-md-2">
+          <div class="p-3 bg-light text-black h-100" style="min-height: 100vh;">
+            <h5>Actions</h5>
+            {% block sidebar_actions %}
+            <p>No actions for this page.</p>
+            {% endblock sidebar_actions %}
+          </div>
+        </div>
+
+        <!-- Main content area -->
+        <div class="col-md-9 p-4">
+          {% block main %}
+          {% block content %}
+          <p>Use this document as a way to quick start any new project.</p>
+          {% endblock content %}
+          {% endblock main %}
+        </div>
+
+      </div>
     </div>
-    {% endblock body %}
-    <!-- /container -->
-    {% block modal %}
-    {% endblock modal %}
-    {% block inline_javascript %}
-    {% comment %}
-    Script tags with only code, no src (defer by default). To run
-    with a "defer" so that you run inline code:
-    <script>
-      window.addEventListener('DOMContentLoaded', () => {
-        /* Run whatever you want */
-      });
-    </script>
-    {% endcomment %}
-    {% endblock inline_javascript %}
+
+  <!-- </div> -->
+  {% endblock body %}
+  <!-- /container -->
+  {% block modal %}
+  {% endblock modal %}
+  {% block inline_javascript %}
+  {% comment %}
+  Script tags with only code, no src (defer by default). To run
+  with a "defer" so that you run inline code:
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      /* Run whatever you want */
+    });
+  </script>
+  {% endcomment %}
+  {% endblock inline_javascript %}
 </body>
 
 </html>

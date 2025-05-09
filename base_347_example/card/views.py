@@ -55,18 +55,18 @@ def credit_metrics(request):
     user_cards = CardInstance.objects.filter(card_holder=request.user)
     point_counts = defaultdict(int)
     bonuses = {}
-    
+    num_bonuses = 0
     for card in user_cards:
         program = card.card.transferable_point_program
         if program and card.bonus_status == 'Earned':
             point_counts[program] += card.bonus_amount
         
-        if card.bonus_status == "Not Earned":
+        if card.bonus_status == "Not Earned" and card.bonus_spending != None:
             if card.date_opened and card.bonus_length_days:
                 days_remaining = card.bonus_length_days - (date.today() - card.date_opened).days
             else:
                 days_remaining = "N/A"
-            
+            num_bonuses += 1
             bonuses[card] = [
                 card.bonus_amount,
                 card.bonus_spending,
@@ -166,9 +166,10 @@ def credit_metrics(request):
         'point_counts': dict(point_counts),
         'bonuses': dict(bonuses),
         'issuers': issuers,
+        'num_bonuses': num_bonuses,
     }
     
-    return render(request, 'card/about.html', context)
+    return render(request, 'card/metrics.html', context)
 
 
 
@@ -218,23 +219,17 @@ class CardsByUserListView(LoginRequiredMixin,generic.ListView):
     paginate_by = 10
 
     def get_context_data(self, **kwargs):
-            context = super().get_context_data(**kwargs)
+        context = super().get_context_data(**kwargs)
 
-            # Get distinct issuers
-            issuers = Card.objects.values_list('issuer', flat=True).distinct().order_by('issuer')
+        # Get distinct issuers
+        issuers = Card.objects.values_list('issuer', flat=True).distinct().order_by('issuer')
 
-            # Create a list of tuples with issuer and associated cards
-            cards_by_issuer = [(issuer, Card.objects.filter(issuer=issuer)) for issuer in issuers]
+        # Create a list of tuples with issuer and associated cards
+        cards_by_issuer = [(issuer, CardInstance.objects.filter(card__issuer=issuer)) for issuer in issuers]
 
-            context['cards_by_issuer'] = cards_by_issuer
-            return context
-        
-        
-    def get_queryset(self):
-        return (
-            CardInstance.objects.filter(card_holder=self.request.user)
-            .order_by('date_opened')
-        )
+        context['cards_by_issuer'] = cards_by_issuer
+        return context
+    
       
 
 
@@ -243,11 +238,11 @@ def compare_cards(request):
     card_ids = request.GET.getlist('cards')
     if not card_ids:
         all_cards = Card.objects.all()
-        return render(request, 'card/card_select.html', {'all_cards': all_cards})
+        return render(request, 'card/compare_card_select.html', {'all_cards': all_cards})
 
     cards = get_list_or_404(Card, id__in=card_ids)
     return render(request, 'card/compare.html', {'cards': cards})
 
-def card_select_view(request):
+def compare_card_select_view(request):
     all_cards = Card.objects.all()
-    return render(request, 'card/card_select.html', {'all_cards': all_cards})
+    return render(request, 'card/compare_card_select.html', {'all_cards': all_cards})

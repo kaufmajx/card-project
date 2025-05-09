@@ -1,28 +1,43 @@
 {% extends "base.html" %}
-{% block content %}
-  {% if cards_by_issuer %}
-    <h1>Card List</h1>   
-    <div class="d-flex gap-2 mb-3">
-      <form action='/card/compare/' method='GET'>
-        <button type='submit' class="btn btn-outline-primary">Compare Cards</button>
-      </form>
-    </div> 
 
-    {% for issuer, cards in cards_by_issuer %}
-      <h5>{{ issuer }}</h5>
-      <ul>
-        {% for card in cards %}
+{% block sidebar_actions %}
+<form action="/card/compare/" method="GET" class="mb-3">
+  <button type="submit" class="btn btn-primary w-100">Compare Cards</button>
+</form>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-md-9">
+      {% if cards_by_issuer %}
+      <h1 class="mb-4">Credit Cards by Issuer</h1>
+      {% for issuer, cards in cards_by_issuer %}
+      <div class="card mb-3">
+        <div class="card-header bg-secondary text-white">
+          <h5>{{ issuer }}</h1>
+        </div>
+        <ul class="list-group list-group-flush">
+          {% for card in cards %}
           {% if card.pk %}
-            <li>
-              <a href="{% url 'card-detail' card.pk %}">{{ card.name }}</a>
-            </li>
+          <li class="list-group-item">
+            <a href="{% url 'card-detail' card.pk %}" class="text-decoration-none">
+              {{ card.name }}
+            </a>
+          </li>
           {% else %}
-            <li>No valid card found</li>
+          <li class="list-group-item text-muted">No valid card found</li>
           {% endif %}
-        {% endfor %}
-      </ul>
-    {% endfor %}
-  {% else %}
-    <p>There are no cards in the library.</p>
-  {% endif %}
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+      {% else %}
+      <div class="alert alert-warning" role="alert">
+        There are no cards in the library.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
 {% endblock %}

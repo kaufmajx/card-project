@@ -83,7 +83,7 @@ class ChatTests(ChannelsLiveServerTestCase):
         )
 
     def _open_new_window(self):
-        self.driver.execute_script('window.open("about:blank", "_blank");')
+        self.driver.execute_script('window.open("metrics:blank", "_blank");')
         self._switch_to_window(-1)
 
     def _close_all_new_windows(self):
