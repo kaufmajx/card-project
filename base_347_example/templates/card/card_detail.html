@@ -33,7 +33,7 @@
       <!-- Reward Multipliers -->
       <h4 class="mt-4">Reward Multipliers</h4>
       <ul class="list-group mb-3">
-        {% for reward in card.rewards.all %}
+        {% for reward in card.spending_multipliers.all %}
         <li class="list-group-item d-flex justify-content-between align-items-center">
           <span>{{ reward.multiplier }}x on {{ reward.category.name }}</span>
           {% if reward.notes %}
@@ -48,14 +48,38 @@
       <!-- Travel & Perks -->
       <h4>Travel & Perks</h4>
       <ul class="list-group mb-3">
-        <li class="list-group-item"><strong>Annual Travel Credit:</strong> {{ card.annual_travel_credit|default:"—" }}
+        <!-- <li class="list-group-item"><strong>Annual Travel Credit:</strong> {{ card.annual_travel_credit|default:"None" }}
         </li>
         <li class="list-group-item"><strong>TSA PreCheck Credit:</strong> {{ card.tsa_precheck_credit|yesno:"Yes,No" }}
         </li>
-        <li class="list-group-item"><strong>Clear Credit:</strong> {{ card.clear_credit|yesno:"Yes,No" }}</li>
-        <li class="list-group-item"><strong>Lounge Access:</strong> {{ card.get_lounge_access|default:"None" }}</li>
-        <li class="list-group-item"><strong>Hotel & Rental Status:</strong> {{
-          card.get_hotel_rental_status|default:"None" }}</li>
+        <li class="list-group-item"><strong>Clear Credit:</strong> {{ card.clear_credit|yesno:"Yes,No" }}</li> -->
+        <li class="list-group-item">
+          <strong>Lounge Access:</strong>
+          {% if card.lounge_access.all %}
+          {{ card.lounge_access.all|join:", " }}
+          {% else %}
+          <span class="text-muted">None</span>
+          {% endif %}
+        </li>
+
+        <li class="list-group-item">
+          <strong>Hotel Status:</strong>
+          {% if card.hotel_status.all %}
+          {{ card.hotel_status.all|join:", " }}
+          {% else %}
+          <span class="text-muted">None</span>
+          {% endif %}
+        </li>
+
+        <li class="list-group-item">
+          <strong>Rental Status:</strong>
+          {% if card.rental_status.all %}
+          {{ card.rental_status.all|join:", " }}
+          {% else %}
+          <span class="text-muted">None</span>
+          {% endif %}
+        </li>
+
       </ul>
 
       <!-- Credits -->
@@ -71,7 +95,7 @@
             {% endif %}
           </span>
           {% if credit.value %}
-          <span class="badge bg-success rounded-pill">${{ credit.value }}</span>
+          <span class="badge bg-success rounded-pill">{{ credit.value }}</span>
           {% endif %}
         </li>
         {% endfor %}
@@ -81,30 +105,23 @@
       {% endif %}
 
       <!-- Protections Section -->
-      <h4 class="mt-4">Protections & Warranties</h4>
+      {% regroup card.protections.all by category as grouped_protections %}
+      {% for group in grouped_protections %}
+      <h4 class="mt-4">{{ group.grouper }}</h4>
       <div class="bg-light p-3 rounded mb-3">
-        <pre class="mb-0 small">{{ card.protections_warranties|json_script:"protections" }}</pre>
+        {% for item in group.list %}
+        <div class="mb-2">
+          <h6 class="mb-1">{{ item.name }}</h6>
+          {% if item.coverage %}<p class="mb-1"><strong>Coverage:</strong> {{ item.coverage }}</p>{% endif %}
+          {% if item.min_delay %}<p class="mb-1"><strong>Min Delay:</strong> {{ item.min_delay }}</p>{% endif %}
+          {% if item.notes %}<p class="mb-0"><strong>Notes:</strong> {{ item.notes }}</p>{% endif %}
+        </div>
+        {% if not forloop.last %}
+        <hr>{% endif %}
+        {% endfor %}
       </div>
+      {% endfor %}
 
-      <h4>Travel Insurance</h4>
-      <div class="bg-light p-3 rounded mb-3">
-        <pre class="mb-0 small">{{ card.travel_insurance|json_script:"travel_insurance" }}</pre>
-      </div>
-
-      <h4>Protection Details</h4>
-      <div class="bg-light p-3 rounded mb-3">
-        <pre class="mb-0 small">{{ card.protection_details|json_script:"protection_details" }}</pre>
-      </div>
-
-      <h4>Streaming & Cell Protection</h4>
-      <div class="bg-light p-3 rounded mb-3">
-        <pre class="mb-0 small">{{ card.streaming_cell_protection|json_script:"streaming_cell" }}</pre>
-      </div>
-
-      <h4>Travel Delay Insurance</h4>
-      <div class="bg-light p-3 rounded mb-3">
-        <pre class="mb-0 small">{{ card.travel_delay_insurance|json_script:"travel_delay" }}</pre>
-      </div>
 
       <!-- Card Instances -->
       {% if card.cardinstance_set.exists %}

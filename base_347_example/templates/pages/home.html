@@ -13,25 +13,26 @@
 <br>
 <br>
 <h1>Your Place for Digital Finance</h1>
-<p>Card Project handles your credit cards, bank bonuses, travel planning, budgeting, and spending alike</p>
+<p>Card Project handles your <strong>credit cards</strong> and soon to come your <strong>bank bonuses</strong>, <strong>travel planning</strong>, <strong>budgeting</strong>, and <strong>spending</strong> alike</p>
 <br>
 
 <script>
-  const btn = document.getElementById('testAPI');
+    function notifyUser() {
+        if (document.visibilityState === "visible") {
+            Notification.requestPermission().then(perm => {
+                if (perm === "granted") {
+                    const notification = new Notification(`Welcome to CardProject, let's get started!`);
+                    notification.addEventListener("close", (e) => {
+                        console.log("Notification closed", e);
+                    });
+                }
+            });
+        }
+    }
 
-  btn.addEventListener("click", () => {
-    Notification.requestPermission().then(perm => {
-      if (perm === "granted") {
-        const notification = new Notification("Notifications allowed", {
-          body: "this is more text",
-          tag: "Page"
-        });
-        notification.addEventListener("close", (e) => {
-          console.log("Notification closed", e);
-        });
-      }
-    });
-  });
+    notifyUser();
+
+    // document.addEventListener("visibilitychange", notifyUser);
 
 </script>
 {% endblock %}

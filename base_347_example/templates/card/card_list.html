@@ -40,4 +40,25 @@
     </div>
   </div>
 </div>
+
+<script>
+  const message = {{ num_cards }};
+  function notifyUser() {
+    if (document.visibilityState === "visible") {
+      Notification.requestPermission().then(perm => {
+        if (perm === "granted") {
+          const notification = new Notification(`There are a total of ${message} in the library`);
+          notification.addEventListener("close", (e) => {
+            console.log("Notification closed", e);
+          });
+        }
+      });
+    }
+  }
+
+  notifyUser();
+
+  // document.addEventListener("visibilitychange", notifyUser);
+
+</script>
 {% endblock %}

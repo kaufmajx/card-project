@@ -66,7 +66,6 @@ class CardReward(models.Model):
 class Credit(models.Model):
     name = models.CharField(max_length=100, help_text="e.g., Streaming Credit, Hotel Credit")
     value = models.CharField(max_length=50, help_text='e.g., "$10/month", "$50/year"')
-    # card = models.ForeignKey('Card', on_delete=models.CASCADE, related_name='credits')
     terms = models.TextField(blank=True, null=True)
     
     class Meta:
@@ -74,6 +73,23 @@ class Credit(models.Model):
         
     def __str__(self):
         return f"{self.name}: {self.value}"
+
+    
+    # models.py
+
+
+class Protection(models.Model):
+    category = models.CharField(max_length=100)  
+    name = models.CharField(max_length=100) 
+    coverage = models.CharField(max_length=255, blank=True)
+    min_delay = models.CharField(max_length=50, blank=True)
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["category", "name"]
+
+    def __str__(self):
+        return f"{self.category}: {self.name}"
 
     
 class Card(models.Model):
@@ -177,11 +193,7 @@ class Card(models.Model):
     credits = models.ManyToManyField(Credit, blank=True)
 
     # Larger fields
-    protections_warranties = models.JSONField(default=dict, null=True, blank=True, help_text='Example format: {"Extended Warranty": {"Coverage": "$10,000", "Duration": "1 Year"}, "Price Protection": {"Coverage": "$500", "Period": "60 Days"}}') 
-    travel_insurance = models.JSONField(default=dict, null=True, blank=True, help_text='Example format: {"Trip Cancellation": {"Coverage": "$5,000", "Reason": "Medical Emergency"}, "Baggage Delay": {"Min Delay": "6 hours", "Coverage": "$300"}}')
-    protection_details = models.JSONField(default=dict, null=True, blank=True, help_text='Example format: {"Per Claim Limit": "$1,000", "Max Coverage": "$10,000"}')
-    cell_protection = models.JSONField(default=dict, null=True, blank=True, help_text='Example format: {"Cell Phone Protection": {"Per Claim": "$600", "Period": "12 months"}}')  
-    travel_delay_insurance = models.JSONField(default=dict, null=True, blank=True, help_text='Example format: {"Trip Delay Coverage": {"Coverage": "$500", "Min Delay": "6 hours"}}')
+    protections = models.ManyToManyField(Protection, blank=True)
     
     class Meta:
         app_label = 'card'

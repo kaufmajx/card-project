@@ -26,7 +26,8 @@
                     {% for card, details in bonuses.items %}
                     <tr>
                         <td>
-                            <a href="{% url 'cardinstance-detail' card.id %}" style="text-decoration:none;">{{ card.card.name }} ({{ card.card_last_four }})</a>
+                            <a href="{% url 'cardinstance-detail' card.id %}" style="text-decoration:none;">{{
+                                card.card.name }} ({{ card.card_last_four }})</a>
                         </td>
                         <td>
                             <span class="badge bg-dark">{{ details.0 }}</span>
@@ -151,7 +152,8 @@
                     </tr>
                     <tr>
                         <td>AMEX 5 Card Limit</td>
-                        <td class="{% if amex_5_card_limit >= 5 %}text-danger fw-bold{% endif %}">{{ amex_5_card_limit}}</td>
+                        <td class="{% if amex_5_card_limit >= 5 %}text-danger fw-bold{% endif %}">{{ amex_5_card_limit}}
+                        </td>
                     </tr>
                     <tr>
                         <td>Total Credit Limit</td>
@@ -220,7 +222,7 @@
 
 <script>
     const message = {{ num_bonuses }};
-    document.addEventListener("visibilitychange", () => {
+    function notifyUser() {
         if (document.visibilityState === "visible") {
             Notification.requestPermission().then(perm => {
                 if (perm === "granted") {
@@ -231,6 +233,10 @@
                 }
             });
         }
-    });
+    }
+
+    notifyUser();
+
+    // document.addEventListener("visibilitychange", notifyUser);
 </script>
 {% endblock %}

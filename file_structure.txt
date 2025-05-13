@@ -1,0 +1,247 @@
+.
+├── base_347_example
+│   ├── __init__.py
+│   ├── __pycache__
+│   │   └── __init__.cpython-312.pyc
+│   ├── card
+│   │   ├── __init__.py
+│   │   ├── __pycache__
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── admin.cpython-312.pyc
+│   │   │   ├── apps.cpython-312.pyc
+│   │   │   ├── forms.cpython-312.pyc
+│   │   │   ├── models.cpython-312.pyc
+│   │   │   ├── urls.cpython-312.pyc
+│   │   │   └── views.cpython-312.pyc
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── forms.py
+│   │   ├── migrations
+│   │   │   ├── __init__.py
+│   │   │   ├── __pycache__
+│   │   │   │   ├── __init__.cpython-312.pyc
+│   │   │   │   ├── 0001_initial.cpython-312.pyc
+│   │   │   │   ├── 0002_rewardcategory_remove_card_streaming_cell_protection_and_more.cpython-312.pyc
+│   │   │   │   ├── 0003_remove_card_annual_travel_credit_and_more.cpython-312.pyc
+│   │   │   │   ├── 0004_rename_bonus_earned_cardinstance_date_bonus_earned.cpython-312.pyc
+│   │   │   │   ├── 0005_cardinstance_bonus_amount.cpython-312.pyc
+│   │   │   │   ├── 0006_alter_cardreward_unique_together_and_more.cpython-312.pyc
+│   │   │   │   ├── 0007_card_foriegn_transaction_fee_and_more.cpython-312.pyc
+│   │   │   │   ├── 0008_remove_card_credits_credit.cpython-312.pyc
+│   │   │   │   ├── 0009_remove_credit_card_card_credits.cpython-312.pyc
+│   │   │   │   ├── 0010_credit_terms.cpython-312.pyc
+│   │   │   │   ├── 0011_alter_cardinstance_credit_limit_and_more.cpython-312.pyc
+│   │   │   │   ├── 0012_alter_cardinstance_bonus_amount_and_more.cpython-312.pyc
+│   │   │   │   ├── 0013_alter_cardinstance_date_bonus_earned.cpython-312.pyc
+│   │   │   │   ├── 0014_auto_20250509_1911.cpython-312.pyc
+│   │   │   │   ├── 0014_auto_20250509_1940.cpython-312.pyc
+│   │   │   │   ├── 0015_auto_20250509_1919.cpython-312.pyc
+│   │   │   │   └── 0015_protection_remove_card_cell_protection_and_more.cpython-312.pyc
+│   │   │   ├── 0001_initial.py
+│   │   │   ├── 0002_rewardcategory_remove_card_streaming_cell_protection_and_more.py
+│   │   │   ├── 0003_remove_card_annual_travel_credit_and_more.py
+│   │   │   ├── 0004_rename_bonus_earned_cardinstance_date_bonus_earned.py
+│   │   │   ├── 0005_cardinstance_bonus_amount.py
+│   │   │   ├── 0006_alter_cardreward_unique_together_and_more.py
+│   │   │   ├── 0007_card_foriegn_transaction_fee_and_more.py
+│   │   │   ├── 0008_remove_card_credits_credit.py
+│   │   │   ├── 0009_remove_credit_card_card_credits.py
+│   │   │   ├── 0010_credit_terms.py
+│   │   │   ├── 0011_alter_cardinstance_credit_limit_and_more.py
+│   │   │   ├── 0012_alter_cardinstance_bonus_amount_and_more.py
+│   │   │   ├── 0013_alter_cardinstance_date_bonus_earned.py
+│   │   │   ├── 0014_auto_20250509_1940.py
+│   │   │   └── 0015_protection_remove_card_cell_protection_and_more.py
+│   │   ├── models.py
+│   │   ├── static
+│   │   │   └── css
+│   │   │       └── styles.css
+│   │   ├── tests.py
+│   │   ├── urls.py
+│   │   └── views.py
+│   ├── chat
+│   │   ├── __init__.py
+│   │   ├── __pycache__
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── consumers.cpython-312.pyc
+│   │   │   ├── routing.cpython-312.pyc
+│   │   │   ├── urls.cpython-312.pyc
+│   │   │   └── views.cpython-312.pyc
+│   │   ├── consumers.py
+│   │   ├── routing.py
+│   │   ├── templates
+│   │   │   └── chat
+│   │   │       ├── index.html
+│   │   │       └── room.html
+│   │   ├── tests.py
+│   │   ├── urls.py
+│   │   └── views.py
+│   ├── conftest.py
+│   ├── contrib
+│   │   ├── __init__.py
+│   │   ├── __pycache__
+│   │   │   └── __init__.cpython-312.pyc
+│   │   └── sites
+│   │       ├── __init__.py
+│   │       ├── __pycache__
+│   │       │   └── __init__.cpython-312.pyc
+│   │       └── migrations
+│   │           ├── __init__.py
+│   │           ├── __pycache__
+│   │           │   ├── __init__.cpython-312.pyc
+│   │           │   ├── 0001_initial.cpython-312.pyc
+│   │           │   ├── 0002_alter_domain_unique.cpython-312.pyc
+│   │           │   ├── 0003_set_site_domain_and_name.cpython-312.pyc
+│   │           │   └── 0004_alter_options_ordering_domain.cpython-312.pyc
+│   │           ├── 0001_initial.py
+│   │           ├── 0002_alter_domain_unique.py
+│   │           ├── 0003_set_site_domain_and_name.py
+│   │           └── 0004_alter_options_ordering_domain.py
+│   ├── static
+│   │   ├── css
+│   │   │   └── project.css
+│   │   ├── fonts
+│   │   ├── images
+│   │   │   └── favicons
+│   │   │       ├── favicon.ico
+│   │   │       └── wallet.ico
+│   │   └── js
+│   │       └── project.js
+│   ├── templates
+│   │   ├── 403_csrf.html
+│   │   ├── 403.html
+│   │   ├── 404.html
+│   │   ├── 500.html
+│   │   ├── account
+│   │   │   └── base_manage_password.html
+│   │   ├── allauth
+│   │   │   ├── elements
+│   │   │   │   ├── alert.html
+│   │   │   │   ├── badge.html
+│   │   │   │   ├── button.html
+│   │   │   │   ├── field.html
+│   │   │   │   ├── fields.html
+│   │   │   │   ├── panel.html
+│   │   │   │   └── table.html
+│   │   │   └── layouts
+│   │   │       ├── entrance.html
+│   │   │       └── manage.html
+│   │   ├── base.html
+│   │   ├── card
+│   │   │   ├── card_detail.html
+│   │   │   ├── card_list.html
+│   │   │   ├── cardinstance_confirm_delete.html
+│   │   │   ├── cardinstance_detail.html
+│   │   │   ├── cardinstance_form.html
+│   │   │   ├── cardinstance_list_user.html
+│   │   │   ├── compare_card_select.html
+│   │   │   ├── compare.html
+│   │   │   └── metrics.html
+│   │   ├── pages
+│   │   │   ├── account.html
+│   │   │   └── home.html
+│   │   └── users
+│   │       ├── user_detail.html
+│   │       └── user_form.html
+│   └── users
+│       ├── __init__.py
+│       ├── __pycache__
+│       │   ├── __init__.cpython-312.pyc
+│       │   ├── adapters.cpython-312.pyc
+│       │   ├── admin.cpython-312.pyc
+│       │   ├── apps.cpython-312.pyc
+│       │   ├── context_processors.cpython-312.pyc
+│       │   ├── forms.cpython-312.pyc
+│       │   ├── models.cpython-312.pyc
+│       │   ├── urls.cpython-312.pyc
+│       │   └── views.cpython-312.pyc
+│       ├── adapters.py
+│       ├── admin.py
+│       ├── apps.py
+│       ├── context_processors.py
+│       ├── forms.py
+│       ├── migrations
+│       │   ├── __init__.py
+│       │   ├── __pycache__
+│       │   │   ├── __init__.cpython-312.pyc
+│       │   │   └── 0001_initial.cpython-312.pyc
+│       │   └── 0001_initial.py
+│       ├── models.py
+│       ├── tests
+│       │   ├── __init__.py
+│       │   ├── factories.py
+│       │   ├── test_admin.py
+│       │   ├── test_forms.py
+│       │   ├── test_models.py
+│       │   ├── test_urls.py
+│       │   └── test_views.py
+│       ├── urls.py
+│       └── views.py
+├── config
+│   ├── __init__.py
+│   ├── __pycache__
+│   │   ├── __init__.cpython-312.pyc
+│   │   ├── asgi.cpython-312.pyc
+│   │   └── urls.cpython-312.pyc
+│   ├── asgi.py
+│   ├── settings
+│   │   ├── __init__.py
+│   │   ├── __pycache__
+│   │   │   ├── __init__.cpython-312.pyc
+│   │   │   ├── base.cpython-312.pyc
+│   │   │   └── local.cpython-312.pyc
+│   │   ├── base.py
+│   │   ├── local.py
+│   │   ├── production.py
+│   │   └── test.py
+│   ├── urls.py
+│   └── wsgi.py
+├── CONTRIBUTORS.txt
+├── docker-compose.docs.yml
+├── docs
+│   ├── __init__.py
+│   ├── conf.py
+│   ├── cookiecutter-django.json
+│   ├── howto.rst
+│   ├── index.rst
+│   ├── make.bat
+│   ├── Makefile
+│   └── users.rst
+├── file_structure.txt
+├── LICENSE
+├── local.sqlite3
+├── locale
+│   ├── en_US
+│   │   └── LC_MESSAGES
+│   │       └── django.po
+│   ├── fr_FR
+│   │   └── LC_MESSAGES
+│   │       └── django.po
+│   ├── pt_BR
+│   │   └── LC_MESSAGES
+│   │       └── django.po
+│   └── README.md
+├── manage.py
+├── pyproject.toml
+├── README.md
+├── requirements
+│   ├── base.txt
+│   ├── local.txt
+│   └── production.txt
+├── requirements.txt
+└── utility
+    ├── install_os_dependencies.sh
+    ├── install_python_dependencies.sh
+    ├── requirements-bionic.apt
+    ├── requirements-bookworm.apt
+    ├── requirements-bullseye.apt
+    ├── requirements-buster.apt
+    ├── requirements-focal.apt
+    ├── requirements-jammy.apt
+    ├── requirements-jessie.apt
+    ├── requirements-noble.apt
+    ├── requirements-stretch.apt
+    ├── requirements-trusty.apt
+    └── requirements-xenial.apt
+
+52 directories, 193 files

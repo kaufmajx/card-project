@@ -34,14 +34,17 @@ class CardListView(generic.ListView):
     
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-
+        num_cards = Card.objects.count()
         # Get distinct issuers
         issuers = Card.objects.values_list('issuer', flat=True).distinct().order_by('issuer')
 
         # Create a list of tuples with issuer and associated cards
         cards_by_issuer = [(issuer, Card.objects.filter(issuer=issuer)) for issuer in issuers]
 
-        context['cards_by_issuer'] = cards_by_issuer
+        context = {
+            'cards_by_issuer': cards_by_issuer,
+            'num_cards': num_cards, 
+            } 
         return context
 
 
@@ -56,22 +59,22 @@ def credit_metrics(request):
     point_counts = defaultdict(int)
     bonuses = {}
     num_bonuses = 0
-    for card in user_cards:
-        program = card.card.transferable_point_program
-        if program and card.bonus_status == 'Earned':
-            point_counts[program] += card.bonus_amount
+    for card_inst in user_cards:
+        program = card_inst.card.transferable_point_program
+        if program and card_inst.bonus_status == 'Earned':
+            point_counts[program] += card_inst.bonus_amount
         
-        if card.bonus_status == "Not Earned" and card.bonus_spending != None:
-            if card.date_opened and card.bonus_length_days:
-                days_remaining = card.bonus_length_days - (date.today() - card.date_opened).days
+        if card_inst.bonus_status == "Not Earned" and card_inst.bonus_spending != None:
+            if card_inst.date_opened and card_inst.bonus_length_days:
+                days_remaining = card_inst.bonus_length_days - (date.today() - card_inst.date_opened).days
             else:
                 days_remaining = "N/A"
             num_bonuses += 1
-            bonuses[card] = [
-                card.bonus_amount,
-                card.bonus_spending,
-                card.date_opened,
-                card.bonus_length_days,
+            bonuses[card_inst] = [
+                card_inst.bonus_amount,
+                card_inst.bonus_spending,
+                card_inst.date_opened,
+                card_inst.bonus_length_days,
                 days_remaining
             ]
 
@@ -223,11 +226,14 @@ class CardsByUserListView(LoginRequiredMixin,generic.ListView):
 
         # Get distinct issuers
         issuers = Card.objects.values_list('issuer', flat=True).distinct().order_by('issuer')
-
+        num_cards = CardInstance.objects.filter(status='a').count()
         # Create a list of tuples with issuer and associated cards
         cards_by_issuer = [(issuer, CardInstance.objects.filter(card__issuer=issuer)) for issuer in issuers]
 
-        context['cards_by_issuer'] = cards_by_issuer
+        context = {
+            'cards_by_issuer':cards_by_issuer,
+            'num_cards': num_cards,
+                   }
         return context
     
       

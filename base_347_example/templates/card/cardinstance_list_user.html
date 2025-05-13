@@ -47,4 +47,21 @@
     </div>
   </div>
 </div>
+
+<script>
+  const message = {{ num_cards }};
+    function notifyUser() {
+        if (document.visibilityState === "visible") {
+            Notification.requestPermission().then(perm => {
+                if (perm === "granted") {
+                    const notification = new Notification(`You have ${message} active cards`);
+                    notification.addEventListener("close", (e) => {
+                        console.log("Notification closed", e);
+                    });
+                }
+            });
+        }
+    }
+    notifyUser();
+</script>
 {% endblock %}
