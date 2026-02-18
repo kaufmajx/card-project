@@ -21,7 +21,7 @@ colorama==0.4.6
 constantly==23.10.4
 coverage==7.6.10
 crispy-bootstrap5==2024.10
-cryptography==44.0.2
+cryptography==46.0.5
 cssbeautifier==1.15.4
 daphne==4.1.2
 decorator==5.2.1
