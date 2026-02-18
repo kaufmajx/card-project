@@ -137,7 +137,7 @@ types-PyYAML==6.0.12.20250402
 typing_extensions==4.12.2
 tzdata==2025.2
 urllib3==2.3.0
-uvicorn==0.34.2
+uvicorn==0.41.0
 virtualenv==20.30.0
 virtualenv-clone==0.5.7
 virtualenvwrapper==6.1.1
